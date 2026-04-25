@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+
+# Node
+node_modules/
+dist/
+.next/
+
+# Docker
+*.log
+
+# Models
+*.gguf
+*.safetensors
+*.bin
+models/
+
+# OS
+.DS_Store
