@@ -1,0 +1,8 @@
+services:
+  backend:
+    volumes:
+      - ../backend:/app
+      - /app/__pycache__
+    command: sleep infinity
+    environment:
+      - PYTHONPATH=/app

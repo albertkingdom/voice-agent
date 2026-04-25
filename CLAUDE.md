@@ -17,9 +17,11 @@
 
 ## Development
 
-- All backend development happens inside Docker (volume mount + uvicorn --reload)
-- Never use venv or conda for backend — Docker is the only environment
-- Local model inference server runs via Docker Compose
+- Backend development uses **devcontainer** (VS Code "Reopen in Container")
+- devcontainer connects VS Code directly into the backend Docker container
+- Full LSP, lint (Ruff), autocomplete, and go-to-definition all work inside the container
+- Never use venv or conda — the container is the only Python environment
+- Local model inference server runs as a separate Docker Compose service
 - Environment variables go in `.env`, reference `.env.example`, never commit `.env`
 - Model weight files (`.safetensors`, `.bin`, `.gguf`) are excluded from version control
 

@@ -1,11 +1,12 @@
 ## 1. 專案初始化
 
-- [ ] 1.1 建立後端目錄結構（`backend/`）並初始化 Python 虛擬環境
-- [ ] 1.2 安裝後端依賴：`fastapi`, `uvicorn`, `websockets`, `numpy`, `librosa`, `python-dotenv`
-- [ ] 1.3 建立前端專案（`frontend/`）：`npm create vite@latest` with React + TypeScript
-- [ ] 1.4 安裝前端依賴：`motion`
-- [ ] 1.5 安裝後端 VAD 依賴：`silero-vad`（PyTorch）
-- [ ] 1.6 建立 `.env.example` 並說明所需環境變數（API keys、本地模型 endpoint）
+- [ ] 1.1 建立後端目錄結構（`backend/`）含 `Dockerfile`、`requirements.txt`
+- [ ] 1.2 建立 `docker-compose.yml`（backend service，volume mount + uvicorn --reload）
+- [ ] 1.3 確認 `.devcontainer/` 設定正確，VS Code「Reopen in Container」可進入 backend 容器
+- [ ] 1.4 在容器內確認 LSP、Ruff lint、go-to-definition 正常運作
+- [ ] 1.5 建立前端專案（`frontend/`）：`npm create vite@latest` with React + TypeScript
+- [ ] 1.6 安裝前端依賴：`motion`
+- [ ] 1.7 建立 `.env.example` 並說明所需環境變數（API keys、本地模型 endpoint）
 
 ## 2. 後端 WebSocket 核心
 
