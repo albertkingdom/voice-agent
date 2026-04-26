@@ -118,11 +118,33 @@ OpenAI Realtime API 同時支援 WebRTC 與 WebSocket。**選擇 WebSocket 的�
 
 1. Server VAD 偵測語音 → 送 `input_audio_buffer.speech_started`，自動取消當前生成
 2. 後端收到事件 → 送 `{"type": "interrupt"}` 至前端
-3. 前端停止播放，回傳已播放的 `audio_end_ms`
+3. 前端停止播放，計算已播放毫秒數，回傳 `{"type": "audio_end_ms", "ms": <已播放ms>}`
 4. 後端送 `conversation.item.truncate`（含 `item_id`、`audio_end_ms`）給 OpenAI
 5. OpenAI 從 context 移除未播出音訊與 transcript，確保後續對話 context 正確
 
-> 若不送 truncation，模型以為使用者已聽完完整回應，後續 context 會錯亂。
+**`audio_end_ms` 的作用：**
+
+這個欄位乍看反直覺——既然 OpenAI 自己的 server VAD 偵測到使用者打斷，為什麼還需要我們回傳中斷點？
+
+原因在於 OpenAI 知道「它送出了多少音訊」，但不知道「使用者實際聽到多少」。兩者因為網路延遲與前端 audio buffer 的存在而不同：OpenAI 在時間 T 已送出對應 8 秒的 chunks，但前端播放器可能只播到第 5 秒，後面 3 秒還在 queue 裡等待播放。
+
+`conversation.item.truncate` 的 `audio_end_ms` 就是讓前端告訴 OpenAI「你送出的回應，使用者實際上只聽到前 X ms，請將 X ms 之後的內容從對話 context 中移除」。若不送這個值，OpenAI 會以為使用者聽完了完整回應，後續對話可能引用使用者根本沒聽到的內容，導致 context 錯亂。
+
+此機制是 WebSocket 模式特有的補償措施；WebRTC 模式下前端直連 OpenAI，播放位置由 OpenAI 直接掌握，無需此步驟。
+
+> 注意：`audio_end_ms` 只在 barge-in 觸發時才需要送出，正常 turn 結束時不需要。
+
+**各 Provider 是否需要此機制：**
+
+| Provider | 需要 `audio_end_ms`？ | 原因 |
+|---|---|---|
+| OpenAI Realtime（WebSocket） | ✅ 需要 | OpenAI 不知道前端實際播放位置，需手動 `conversation.item.truncate` |
+| Qwen2.5-Omni via vLLM-Omni | ✅ 可能需要 | 使用 OpenAI 相容協議，`conversation.item.truncate` 應同樣適用，待驗證 |
+| Gemini Live | ❌ 不需要 | 收到 `interrupted: true` 時 Gemini 自動管理 context，無需手動 truncate |
+| Ultravox | ❌ 不需要 | 有自己的中斷協議（`PlaybackClearBuffer`），context 由 Ultravox 自行處理 |
+| Moshi | ❌ 不需要 | 全雙工架構，雙路音訊同時流動，沒有「回應被截斷」的概念 |
+
+`Provider.end_of_speech()` 方法的設計同理：僅 OpenAI 系 provider 需要覆寫並送出 `input_audio_buffer.commit` + `response.create`，其他 provider 沿用 base class 的空實作即可。
 
 #### Gemini Live
 
@@ -151,7 +173,7 @@ Moshi 為原生全雙工架構，同時處理雙路音訊流（使用者 + 模�
 - **色彩**：深黑底（`#0a0a0a`）+ 螢光青綠主色（`#00ff9d`）+ 深灰輔助
 - **字體**：`Space Mono`（等寬，強調精密感）搭配 `Syne`（標題，幾何感）
 - **主視覺**：中央實時音訊波形（Web Audio API AnalyserNode），錄音時顯示輸入波形，播放時顯示輸出波形
-- **互動設計**：單一大型圓形觸發按鈕（按住說話 / 點擊切換），狀態以色彩與動畫區分（靜止 / 聆聽 / 思考 / 說話）
+- **互動設計**：單一大型圓形觸發按鈕（點擊開啟麥克風 / 再次點擊關閉），麥克風持續開啟期間可自由說話、等待回應、或中斷回應，狀態以色彩與動畫區分（靜止 / 聆聽 / 思考 / 說話）
 - **模型選擇器**：底部抽屜式面板，以 pill badge 顯示各模型類型
 
 **記憶點**：整個介面只有一個主互動元素，波形就是對話本身的視覺化。
@@ -160,21 +182,38 @@ Moshi 為原生全雙工架構，同時處理雙路音訊流（使用者 + 模�
 
 ### 7. WebSocket 協議（前後端）
 
+**API key 管理原則：** API key 完全由後端 `.env` 管理，前端不傳送也不儲存任何 key。
+
 前端 → 後端：
 ```json
+{ "type": "start_session", "model": "auto" }
 { "type": "audio_chunk", "data": "<base64 PCM16>" }
+{ "type": "audio_end_ms", "ms": 1234 }
 { "type": "barge_in" }
-{ "type": "switch_model", "model": "gemini-live" }
+{ "type": "switch_model", "model": "openai" }
 { "type": "end_stream" }
 ```
 
 後端 → 前端：
 ```json
+{ "type": "session_started", "session_id": "...", "model": "openai" }
+{ "type": "model_info", "model": "openai", "reason": "local unavailable, fallback to cloud" }
 { "type": "audio_chunk", "data": "<base64 PCM16>" }
 { "type": "interrupt" }
 { "type": "turn_end" }
 { "type": "error", "message": "..." }
 ```
+
+**Open-mic 互動模型：**
+
+麥克風在整個對話期間持續開啟，音訊持續串流至後端。State 完全由後端事件驅動：
+- 麥克風開啟 → `listening`
+- 收到 `audio_chunk` → `speaking`
+- 收到 `interrupt` → 前端停止播放，回傳 `audio_end_ms`，切回 `listening`
+- 收到 `turn_end` → 切回 `listening`（麥克風不關閉）
+- 使用者按下 STOP → 麥克風關閉，切回 `idle`
+
+Server VAD（OpenAI / Gemini）負責偵測使用者說話結束並自動觸發回應，前端不需手動送 commit。
 
 ---
 

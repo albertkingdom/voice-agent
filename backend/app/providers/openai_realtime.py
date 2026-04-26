@@ -1,0 +1,142 @@
+import asyncio
+import json
+import logging
+
+import websockets
+
+from app.audio.utils import b64_encode, b64_decode, upsample_to_24k
+from app.providers.base import VoiceProvider, SessionConfig
+
+logger = logging.getLogger(__name__)
+
+OPENAI_WS_URL = "wss://api.openai.com/v1/realtime"
+DEFAULT_MODEL = "gpt-4o-realtime-preview"
+
+
+class OpenAIRealtimeProvider(VoiceProvider):
+    def __init__(self) -> None:
+        self._ws: websockets.WebSocketClientProtocol | None = None
+        self._config: SessionConfig | None = None
+        self._recv_task: asyncio.Task | None = None
+        self._current_item_id: str | None = None
+
+    async def connect(self, session_config: SessionConfig) -> None:
+        self._config = session_config
+        base_url = session_config.base_url or OPENAI_WS_URL
+        model = session_config.model or DEFAULT_MODEL
+
+        headers = {"Authorization": f"Bearer {session_config.api_key}"}
+        if "openai.com" in base_url:
+            headers["OpenAI-Beta"] = "realtime=v1"
+
+        url = f"{base_url}?model={model}"
+        self._ws = await websockets.connect(url, extra_headers=headers)
+
+        # Configure session
+        await self._ws.send(
+            json.dumps(
+                {
+                    "type": "session.update",
+                    "session": {
+                        "modalities": ["audio", "text"],
+                        "instructions": session_config.system_prompt,
+                        "input_audio_format": "pcm16",
+                        "output_audio_format": "pcm16",
+                        "turn_detection": {"type": "server_vad"},
+                    },
+                }
+            )
+        )
+
+        self._recv_task = asyncio.create_task(self._recv_loop())
+
+    async def send_audio(self, chunk: bytes) -> None:
+        if not self._ws:
+            return
+        # OpenAI needs 24kHz; upsample from 16kHz
+        audio_24k = upsample_to_24k(chunk, from_hz=16000)
+        await self._ws.send(
+            json.dumps(
+                {
+                    "type": "input_audio_buffer.append",
+                    "audio": b64_encode(audio_24k),
+                }
+            )
+        )
+
+    async def end_of_speech(self) -> None:
+        if not self._ws:
+            return
+        await self._ws.send(json.dumps({"type": "input_audio_buffer.commit"}))
+        await self._ws.send(json.dumps({"type": "response.create"}))
+
+    async def interrupt(self) -> None:
+        """Cancel current response generation."""
+        if not self._ws:
+            return
+        await self._ws.send(json.dumps({"type": "response.cancel"}))
+
+    async def truncate(self, item_id: str, audio_end_ms: int) -> None:
+        """Notify OpenAI of actual playback end to keep context accurate."""
+        if not self._ws:
+            return
+        await self._ws.send(
+            json.dumps(
+                {
+                    "type": "conversation.item.truncate",
+                    "item_id": item_id,
+                    "content_index": 0,
+                    "audio_end_ms": audio_end_ms,
+                }
+            )
+        )
+
+    async def disconnect(self) -> None:
+        if self._recv_task:
+            self._recv_task.cancel()
+            self._recv_task = None
+        if self._ws:
+            await self._ws.close()
+            self._ws = None
+
+    async def _recv_loop(self) -> None:
+        try:
+            async for raw in self._ws:
+                event = json.loads(raw)
+                await self._handle_event(event)
+        except websockets.ConnectionClosed:
+            logger.info("OpenAI WS closed")
+        except Exception as e:
+            if hasattr(self, "on_error"):
+                await self.on_error(e)
+
+    async def _handle_event(self, event: dict) -> None:
+        etype = event.get("type", "")
+
+        if etype == "response.audio.delta":
+            audio_bytes = b64_decode(event["delta"])
+            if hasattr(self, "on_audio_chunk"):
+                await self.on_audio_chunk(audio_bytes)
+
+        elif etype == "response.output_item.added":
+            item = event.get("item", {})
+            if item.get("type") == "message":
+                self._current_item_id = item.get("id")
+
+        elif etype == "input_audio_buffer.speech_started":
+            # Server VAD detected user speech — barge-in
+            if hasattr(self, "on_interrupted"):
+                await self.on_interrupted()
+
+        elif etype == "response.done":
+            if hasattr(self, "on_turn_end"):
+                await self.on_turn_end()
+
+        elif etype == "error":
+            error = event.get("error", {})
+            error_msg = error.get("message", "Unknown error")
+            # Truncation errors are non-fatal; other errors propagate
+            if error.get("code") == "conversation_item_not_found" or "shorter than" in error_msg:
+                logger.warning("OpenAI non-fatal error: %s", error_msg)
+            elif hasattr(self, "on_error"):
+                await self.on_error(RuntimeError(error_msg))
