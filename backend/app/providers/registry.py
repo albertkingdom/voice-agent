@@ -1,12 +1,13 @@
 import os
-from typing import TYPE_CHECKING
+from typing import Callable
 
 from app.providers.base import VoiceProvider, SessionConfig
 from app.providers.openai_realtime import OpenAIRealtimeProvider
+from app.providers.glm4_voice import GLM4VoiceProvider
 from app.providers.ultravox_stub import UltravoxProvider
 
-LOCAL_VLLM_BASE_URL = os.getenv("LOCAL_MODEL_URL", "ws://vllm-omni:8000/v1/realtime")
-LOCAL_MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "qwen2.5-omni-3b")
+LOCAL_MODEL_URL = os.getenv("LOCAL_MODEL_URL", "http://glm-4-voice:8000")
+LOCAL_MODEL_NAME = os.getenv("LOCAL_MODEL_NAME", "glm-4-voice-9b")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
@@ -18,8 +19,8 @@ PROVIDER_CATALOG: dict[str, dict] = {
         "model": "gpt-4o-realtime-preview",
         "requires_key": True,
     },
-    "qwen-local": {
-        "label": "Qwen2.5-Omni 3B (local)",
+    "glm4-local": {
+        "label": "GLM-4-Voice 9B (local)",
         "type": "local",
         "model": LOCAL_MODEL_NAME,
         "requires_key": False,
@@ -42,8 +43,10 @@ PROVIDER_CATALOG: dict[str, dict] = {
 
 class ProviderRegistry:
     def get_provider(self, provider_id: str) -> VoiceProvider:
-        if provider_id in ("openai", "qwen-local"):
+        if provider_id == "openai":
             return OpenAIRealtimeProvider()
+        if provider_id == "glm4-local":
+            return GLM4VoiceProvider()
         if provider_id == "ultravox":
             return UltravoxProvider()
         raise ValueError(f"Unknown provider: {provider_id}")
@@ -53,13 +56,14 @@ class ProviderRegistry:
         session_id: str,
         provider_id: str,
         history: list[dict],
+        get_history: Callable[[], list[dict]] | None = None,
     ) -> SessionConfig:
         catalog = PROVIDER_CATALOG.get(provider_id, {})
         model = catalog.get("model", provider_id)
 
         base_url = ""
-        if provider_id == "qwen-local":
-            base_url = LOCAL_VLLM_BASE_URL
+        if provider_id == "glm4-local":
+            base_url = LOCAL_MODEL_URL
 
         return SessionConfig(
             session_id=session_id,
@@ -67,6 +71,7 @@ class ProviderRegistry:
             api_key=OPENAI_API_KEY,
             base_url=base_url,
             history=history,
+            get_history=get_history or (lambda: history),
         )
 
     def catalog(self) -> dict[str, dict]:
