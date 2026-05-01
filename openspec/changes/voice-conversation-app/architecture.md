@@ -75,7 +75,7 @@
 │     │     └──────────────┘  └─────────────┘        │                │
 └─────┼──────────────────────────────────────-────────┼────────────────┘
       │                                               │
-      │ WebSocket                                     │ WebSocket
+      │ WebSocket                                     │ HTTP REST
       ▼                                               ▼
 ┌───────────────┐                        ┌────────────────────────────┐
 │  Cloud APIs   │                        │      本地模型服務           │
@@ -89,9 +89,10 @@
 │ ┌───────────┐ │                        │ ┌──────────────────────┐  │
 │ │  Gemini   │ │                        │ │  vLLM-Omni           │  │
 │ │  3.1 Flash│ │                        │ │  localhost:8000       │  │
-│ │  Live API │ │                        │ │  /v1/realtime        │  │
-│ └───────────┘ │                        │ │  (OpenAI 相容)        │  │
-└───────────────┘                        │ └──────────────────────┘  │
+│ │  Live API │ │                        │ │  POST /v1/chat/       │  │
+│ └───────────┘ │                        │ │  completions         │  │
+└───────────────┘                        │ │  (音訊 I/O base64)    │  │
+                                         │ └──────────────────────┘  │
                                          └────────────────────────────┘
 ```
 
@@ -108,11 +109,18 @@
     │
     └─ (本地模型時) [後端 Silero VAD] 同時分析 chunks
                           │
-                          └─ 偵測語音 → barge-in 觸發
+                          └─ 偵測語音結束 → 打包音訊 → 送 QwenOmniProvider
 
-[模型] → PCM16 audio chunks
+[Cloud 模型] → PCM16 audio chunks（串流）
     │
     └─ WebSocket → [前端 AudioQueue] → 無縫播放
+
+[QwenOmni 本地] → turn-based 流程
+    │  Silero VAD 偵測靜音
+    │  → 累積 PCM chunks 打包成 WAV (base64)
+    │  → POST /v1/chat/completions {modalities: ["audio"]}
+    │  → 等待完整回應 → message.audio.data (base64)
+    └─ → 解碼 PCM → WebSocket → [前端 AudioQueue] → 播放
 ```
 
 ## Interrupt / Barge-in 流程
@@ -131,24 +139,20 @@
     │       → 後端送 {type: "interrupt"}
     │       → 前端停止播放（Gemini 自動處理 context）
     │
-    └─ [本地] 後端 Silero VAD 偵測語音（分析傳入 chunks）
-            → provider.interrupt()
-            → Ultravox: 送 UserTextMessage{urgency: "immediate"}
-            → Moshi: 天然全雙工，自動處理，無需 interrupt
-            → 後端送 {type: "interrupt"}
-            → 前端停止播放 + 清空 AudioQueue
+    └─ [本地 QwenOmni] turn-based，無需 barge-in 機制
+            回應為完整 base64 音訊，播放前已等待模型跑完
+            不存在「模型說話中被打斷」的場景
+            Silero VAD 用於偵測使用者說話結束（觸發送出請求）
 ```
 
 ## VAD 策略
 
 ```
-┌─────────────────┬──────────────────────┬─────────────────────────┐
-│ Provider        │ VAD 位置             │ 機制                     │
-├─────────────────┼──────────────────────┼─────────────────────────┤
-│ OpenAI Realtime │ Server-side          │ Semantic VAD（最佳）      │
-│ Gemini Live     │ Server-side          │ 可調靈敏度               │
-│ Moshi           │ 模型內建（全雙工）    │ 無需額外 VAD             │
-│ Qwen2.5-Omni    │ 後端 Silero VAD      │ Python silero-vad        │
-│ Ultravox        │ 後端 Silero VAD      │ Python silero-vad        │
-└─────────────────┴──────────────────────┴─────────────────────────┘
+┌─────────────────┬──────────────────────┬──────────────────────────────────────┐
+│ Provider        │ VAD 位置             │ 機制                                  │
+├─────────────────┼──────────────────────┼──────────────────────────────────────┤
+│ OpenAI Realtime │ Server-side          │ Semantic VAD（最佳）                   │
+│ Gemini Live     │ Server-side          │ 可調靈敏度                             │
+│ Qwen2.5-Omni    │ 後端 Silero VAD      │ 偵測靜音後整段送出（turn-based）        │
+└─────────────────┴──────────────────────┴──────────────────────────────────────┘
 ```
