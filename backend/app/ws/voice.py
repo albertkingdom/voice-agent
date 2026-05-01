@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-IDLE_TIMEOUT = 30.0
+IDLE_TIMEOUT = 120.0
 
 
 def _make_vad(provider_ref: list) -> SileroVAD:
@@ -61,10 +61,23 @@ async def voice_ws(websocket: WebSocket) -> None:
     async def on_audio_chunk(chunk: bytes) -> None:
         await send({"type": "audio_chunk", "data": b64_encode(chunk)})
 
-    async def on_turn_end() -> None:
+    async def on_turn_end(text: str = "") -> None:
         await send({"type": "turn_end"})
         if session:
-            session.add_turn("assistant", "")
+            # History pollution guard (known-issues.md Issue #4): if an echo
+            # cascade produces empty or pathologically short/long replies,
+            # skip recording the turn so the next prompt isn't poisoned.
+            stripped = text.strip()
+            if 2 <= len(stripped) <= 4000:
+                # Issue #6b: record user placeholder so turn structure is intact.
+                # Without local ASR we can't recover what user actually said —
+                # GLM at least sees "we had a turn here" via the placeholder.
+                session.add_turn("user", "[語音]")
+                session.add_turn("assistant", text)
+            else:
+                logger.warning(
+                    "Skipping assistant turn write (suspect text len=%d)", len(stripped)
+                )
 
     async def on_interrupted() -> None:
         await send({"type": "interrupt"})
@@ -74,10 +87,13 @@ async def voice_ws(websocket: WebSocket) -> None:
 
     async def _start_provider(provider_id: str, history: list[dict]) -> None:
         nonlocal provider, session, vad
+        # Live history accessor — fixes Issue #6a where history was a snapshot
+        # taken at session start and never updated as turns accumulated.
         config = registry.build_session_config(
             session_id=session.session_id,
             provider_id=provider_id,
             history=history,
+            get_history=lambda: session.history_dicts() if session else [],
         )
         p = registry.get_provider(provider_id)
         p.on_audio_chunk = on_audio_chunk
@@ -87,7 +103,7 @@ async def voice_ws(websocket: WebSocket) -> None:
         provider = p
         provider_ref[0] = p
 
-        vad = _make_vad(provider_ref) if config.base_url else None
+        vad = _make_vad(provider_ref) if (config.base_url and not p.handles_own_vad) else None
 
         await p.connect(config)
 
