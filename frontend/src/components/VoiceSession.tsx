@@ -55,8 +55,10 @@ export function VoiceSession() {
       sendRef.current?.({ type: 'audio_end_ms', ms })
       setSessionState('listening')
     } else if (msg.type === 'turn_end') {
-      // Mic still open — return to listening so user can speak again
-      setSessionState(micActiveRef.current ? 'listening' : 'idle')
+      // If audio still buffered, let onPlaybackEnd handle the transition
+      if (!queueRef.current?.isPlaying()) {
+        setSessionState(micActiveRef.current ? 'listening' : 'idle')
+      }
     } else if (msg.type === 'session_started') {
       setErrorMsg(null)
     } else if (msg.type === 'error') {
@@ -80,8 +82,13 @@ export function VoiceSession() {
     const recorder = new AudioRecorder()
     recorderRef.current = recorder
 
-    recorder.onChunk = (buf) =>
+    recorder.onChunk = (buf) => {
+      // Echo guard: drop mic chunks while the model is speaking so its own
+      // audio (leaking via speaker/headset) cannot be re-fed into VAD.
+      // See known-issues.md Issue #4.
+      if (queueRef.current?.isPlaying()) return
       sendRef.current?.({ type: 'audio_chunk', data: arrayBufferToBase64(buf) })
+    }
     recorder.onStop = () => setInputAnalyser(null)
     recorder.onError = (err) => {
       setErrorMsg(err.message)
