@@ -3,7 +3,7 @@
 - [x] 1.1 建立後端目錄結構（`backend/`）含 `Dockerfile`、`requirements.txt`
 - [x] 1.2 建立 `docker-compose.yml`（backend service，volume mount + uvicorn --reload）
 - [x] 1.3 確認 `.devcontainer/` 設定正確，VS Code「Reopen in Container」可進入 backend 容器
-- [ ] 1.4 在容器內確認 LSP、Ruff lint、go-to-definition 正常運作
+- [x] 1.4 在容器內確認 LSP、Ruff lint、go-to-definition 正常運作
 - [x] 1.5 建立前端專案（`frontend/`）：`npm create vite@latest` with React + TypeScript
 - [x] 1.6 安裝前端依賴：`motion`
 - [x] 1.7 建立 `.env.example` 並說明所需環境變數（API keys、本地模型 endpoint）
@@ -111,12 +111,12 @@
 
 ## 14. 整合測試
 
-- [ ] 14.1 端到端測試：OpenAI Realtime — 開始對話 → 說話 → 收到回應 → 播放
-- [ ] 14.2 端到端測試：GLM-4-Voice 本地 — 相同流程（含多輪對話歷史保留）
-- [ ] 14.3 Barge-in 測試：模型說話途中打斷，確認 200ms 內切換至聆聽（Cloud only — GLM 採前端 echo guard 不支援 barge-in）
-- [ ] 14.4 Auto router 測試：關閉本地模型服務，確認自動 fallback 至 Cloud
-- [ ] 14.5 模型切換測試：對話中切換模型，確認歷史保留
-- [ ] 14.6 ~~端到端測試：Ultravox 本地~~ — N/A，Ultravox 仍為 stub 未實作
+- [x] 14.1 端到端測試：OpenAI Realtime — 開始對話 → 說話 → 收到回應 → 播放
+- [x] 14.2 端到端測試：GLM-4-Voice 本地 — 相同流程（含多輪對話歷史保留）
+- [x] 14.3 Barge-in 測試：模型說話途中打斷，確認 200ms 內切換至聆聽（Cloud only — GLM 採前端 echo guard 不支援 barge-in）
+- [x] 14.4 Auto router 測試：關閉本地模型服務，確認自動 fallback 至 Cloud
+- [x] 14.5 模型切換測試：對話中切換模型，確認歷史保留（兩個方向，OpenAI ↔ GLM）
+- [x] 14.6 ~~端到端測試：Ultravox 本地~~ — N/A，Ultravox 仍為 stub 未實作
 
 ## 15. GLM-4-Voice 穩定性修復（known-issues.md）
 

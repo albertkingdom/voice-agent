@@ -4,6 +4,28 @@
 
 參考：proposal.md（動機與需求）、specs/**（各 capability 規格）
 
+## 版本紀錄
+
+| 版本 | 日期 | 更新說明 |
+|------|------|---------|
+| 0.3.0 | 2026-05-01 | 標註各 provider 實作狀態（OpenAI / GLM-4-Voice 已實作；Gemini / Moshi / Ultravox 為 deferred） |
+| 0.2.0 | 2026-05-01 | 本地模型方案改為 GLM-4-Voice（取代 Qwen2.5-Omni，原因見 `local-model-findings.md`） |
+| 0.1.0 | 2026-04-25 | 初版設計：規劃支援 OpenAI / Gemini / Moshi / Qwen-Omni |
+
+## Provider 實作狀態（截至 0.3.0）
+
+| Provider | 狀態 | 備註 |
+|----------|------|------|
+| OpenAI Realtime | ✅ 已實作 | `openai_realtime.py`，含 server-side VAD、barge-in、history replay |
+| GLM-4-Voice 9B (local) | ✅ 已實作 | `glm4_voice.py` + `glm_voice/voice_bridge.py`（SSE）；含 reference audio、warmup、noise guard |
+| Auto Router | ✅ 已實作 | `auto_router.py`，依本地健康狀態 + 偏好設定路由 |
+| Ultravox | 🟡 stub | `ultravox_stub.py` 預留 ABC 實作位置；MVP 不啟用 |
+| Gemini Live | ⏸ deferred | 設計章節保留作未來擴充參考；尚未建立 `gemini_live.py` |
+| Moshi | ⏸ deferred | 設計章節保留作未來擴充參考；尚未建立 provider |
+| Qwen2.5-Omni | ❌ 已放棄 | vLLM-Omni 三階段在單張 24 GiB GPU 配置失敗，詳見 `local-model-findings.md` |
+
+> 下方 Decisions / Audio 格式 / Barge-in 表格中提及 Gemini / Ultravox / Moshi 為**設計階段保留**，描述未來實作該 provider 時應遵循的規格，不代表目前 codebase 已存在對應 class。
+
 ---
 
 ## Goals / Non-Goals
