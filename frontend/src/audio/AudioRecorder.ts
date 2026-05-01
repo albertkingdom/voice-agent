@@ -59,6 +59,8 @@ export class AudioRecorder {
       if (this.buffer.length === 0) return
       const merged = mergeInt16Arrays(this.buffer)
       this.buffer = []
+      const maxAmp = merged.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+      console.debug(`[AudioRecorder] chunk ${merged.length} samples, maxAmp=${maxAmp}`)
       this.onChunk?.(merged.buffer)
     }, CHUNK_INTERVAL_MS)
   }
