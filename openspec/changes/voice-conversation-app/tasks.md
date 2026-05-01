@@ -111,8 +111,18 @@
 
 ## 14. 整合測試
 
-- [ ] 13.1 端到端測試：OpenAI Realtime — 開始對話 → 說話 → 收到回應 → 播放
-- [ ] 13.2 端到端測試：Ultravox 本地 — 相同流程
-- [ ] 13.3 Barge-in 測試：模型說話途中打斷，確認 200ms 內切換至聆聽
-- [ ] 13.4 Auto router 測試：關閉本地模型服務，確認自動 fallback 至 Cloud
-- [ ] 13.5 模型切換測試：對話中切換模型，確認歷史保留
+- [ ] 14.1 端到端測試：OpenAI Realtime — 開始對話 → 說話 → 收到回應 → 播放
+- [ ] 14.2 端到端測試：GLM-4-Voice 本地 — 相同流程（含多輪對話歷史保留）
+- [ ] 14.3 Barge-in 測試：模型說話途中打斷，確認 200ms 內切換至聆聽（Cloud only — GLM 採前端 echo guard 不支援 barge-in）
+- [ ] 14.4 Auto router 測試：關閉本地模型服務，確認自動 fallback 至 Cloud
+- [ ] 14.5 模型切換測試：對話中切換模型，確認歷史保留
+- [ ] 14.6 ~~端到端測試：Ultravox 本地~~ — N/A，Ultravox 仍為 stub 未實作
+
+## 15. GLM-4-Voice 穩定性修復（known-issues.md）
+
+- [x] 15.1 Issue #1：AudioDecoder 爆雜訊 — warmup decoder + 固定 random seed + 振幅+RMS 雙條件守衛
+- [x] 15.2 Issue #3：音色不一致 — 啟用 reference audio（`GLM_VOICE_REF_AUDIO`）
+- [x] 15.3 Issue #4：echo cascade — 前端 `AudioQueue.isPlaying()` mic guard + 後端 history pollution 守衛
+- [x] 15.4 Issue #6：對話記憶失效 — `SessionConfig.get_history` live accessor + user `[語音]` placeholder
+- [x] 15.5 Issue #7：回答結尾被裁掉 — `max_new_tokens` 500 → 2000
+- [x] 15.6 Debug 基礎建設 — `logging.basicConfig`、WAV dump、per-decode log
