@@ -20,7 +20,8 @@
 │                              │                                      │
 │  ┌───────────────────────────▼────────────────────────────────┐    │
 │  │                    ModelSelector                            │    │
-│  │   [ Auto ▼ ]  [ OpenAI ]  [ Gemini ]  [ GLM-4-Voice ]      │    │
+│  │   [ Auto ▼ ]  [ OpenAI ]  [ GLM-4-Voice ]  [ Gemini* ]     │    │
+│                                              * = planned     │    │
 │  └─────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────┬──────────────────────────────────────┘
                                │ WebSocket (自訂協議)
@@ -56,24 +57,24 @@
 │  │   on_audio_chunk / on_turn_end / on_interrupted / on_error   │    │
 │  └──┬──────────────┬──────────────┬────────────────────────────┘    │
 │     │              │              │                                   │
-│  ┌──▼───┐    ┌─────▼────┐   ┌────▼──────────────────────────────┐  │
-│  │OpenAI│    │  Gemini  │   │        本地模型 Provider           │  │
-│  │Realtime    │Live     │   │                                    │  │
-│  │Provider│  │Provider  │   │  ┌──────────────────────────────┐ │  │
-│  │        │  │          │   │  │  GLM4Voice Provider          │ │  │
-│  │  VAD:  │  │  VAD:    │   │  │                              │ │  │
-│  │ server │  │ server   │   │  │  VAD: Silero（後端）          │ │  │
-│  │        │  │          │   │  │  Bridge: voice_bridge SSE    │ │  │
-│  │Interrupt: │Interrupt:│   │  │  Reference audio: 固定音色    │ │  │
-│  │item.  │  │interrupt:│   │  │                              │ │  │
-│  │truncate│  │true      │   │  └──────────────────────────────┘ │  │
-│  └──┬────┘  └─────┬────┘   └──────────────┬─────────────────────┘  │
-│     │             │                │                │                │
-│     │     ┌───────▼──────┐                          │                │
-│     │     │  Silero VAD  │                          │                │
-│     │     │  (本地僅用)  │                          │                │
-│     │     └──────────────┘                          │                │
-└─────┼──────────────────────────────────────-────────┼────────────────┘
+│  ┌──▼───┐    ┌─────────────┐  ┌────▼──────────────────────────────┐  │
+│  │OpenAI│    │  Gemini     │  │        本地模型 Provider           │  │
+│  │Realtime    │Live*        │  │                                    │  │
+│  │Provider│  │ (planned)   │  │  ┌──────────────────────────────┐ │  │
+│  │        │  │             │  │  │  GLM4Voice Provider          │ │  │
+│  │  VAD:  │  │  VAD:       │  │  │                              │ │  │
+│  │ server │  │ server      │  │  │  VAD: Silero（後端）          │ │  │
+│  │        │  │             │  │  │  Bridge: voice_bridge SSE    │ │  │
+│  │Interrupt: │Interrupt:   │  │  │  Reference audio: 固定音色    │ │  │
+│  │item.  │  │interrupt:    │  │  │                              │ │  │
+│  │truncate│  │true         │  │  └──────────────────────────────┘ │  │
+│  └──┬────┘  └─────────────┘  └──────────────┬─────────────────────┘  │
+│     │                                       │                          │
+│     │     ┌──────────────┐                  │                          │
+│     │     │  Silero VAD  │                  │                          │
+│     │     │  (本地僅用)  │                  │                          │
+│     │     └──────────────┘                  │                          │
+└─────┼──────────────────────────────────────-┼──────────────────────────┘
       │                                               │
       │ WebSocket                                     │ HTTP SSE
       ▼                                               ▼
@@ -87,11 +88,13 @@
 │ └───────────┘ │                        │ │  glm-4-voice:8000    │  │
 │               │                        │ │  POST /v1/voice/chat │  │
 │ ┌───────────┐ │                        │ │  (SSE 串流音訊回應)   │  │
-│ │  Gemini   │ │                        │ └──────────────────────┘  │
-│ │  3.1 Flash│ │                        └────────────────────────────┘
-│ │  Live API │ │
+│ │  Gemini*  │ │                        │ └──────────────────────┘  │
+│ │  Live API │ │                        └────────────────────────────┘
+│ │ (planned) │ │
 │ └───────────┘ │
 └───────────────┘
+
+* = 規劃中，尚未實作
 ```
 
 > 註：本地模型方案最初目標為 Qwen2.5-Omni（vLLM-Omni 三階段 pipeline），但於單張 24 GiB GPU 上記憶體配置失敗。完整嘗試紀錄與根因分析見 `local-model-findings.md`。最終採用 GLM-4-Voice-9B（NF4 量化）配合 voice_bridge SSE server。
@@ -135,7 +138,7 @@
     │       → 前端停止播放，回傳 audio_end_ms
     │       → 後端送 conversation.item.truncate 給 OpenAI ← 必要！
     │
-    ├─ [Cloud] Gemini server VAD 偵測語音
+    ├─ [Cloud] Gemini* server VAD 偵測語音（* = 規劃中）
     │       → interrupted: true
     │       → 後端送 {type: "interrupt"}
     │       → 前端停止播放（Gemini 自動處理 context）
@@ -153,7 +156,7 @@
 │ Provider        │ VAD 位置             │ 機制                                  │
 ├─────────────────┼──────────────────────┼──────────────────────────────────────┤
 │ OpenAI Realtime │ Server-side          │ Semantic VAD（最佳）                   │
-│ Gemini Live     │ Server-side          │ 可調靈敏度                             │
+│ Gemini Live*    │ Server-side          │ 可調靈敏度（* 規劃中，未實作）          │
 │ GLM-4-Voice     │ 後端 Silero VAD      │ 偵測靜音後整段送出（turn-based）        │
 └─────────────────┴──────────────────────┴──────────────────────────────────────┘
 ```
