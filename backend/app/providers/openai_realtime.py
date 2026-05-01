@@ -130,7 +130,7 @@ class OpenAIRealtimeProvider(VoiceProvider):
 
         elif etype == "response.done":
             if hasattr(self, "on_turn_end"):
-                await self.on_turn_end()
+                await self.on_turn_end("")
 
         elif etype == "error":
             error = event.get("error", {})
