@@ -19,6 +19,8 @@ class OpenAIRealtimeProvider(VoiceProvider):
         self._config: SessionConfig | None = None
         self._recv_task: asyncio.Task | None = None
         self._current_item_id: str | None = None
+        self._last_transcript: str = ""
+        self._last_user_transcript: str = ""
 
     async def connect(self, session_config: SessionConfig) -> None:
         self._config = session_config
@@ -43,6 +45,11 @@ class OpenAIRealtimeProvider(VoiceProvider):
                         "input_audio_format": "pcm16",
                         "output_audio_format": "pcm16",
                         "turn_detection": {"type": "server_vad"},
+                        # Transcribe user audio so the user side of session
+                        # history has real text (instead of "[語音]"
+                        # placeholder). Lets a follow-up GLM session see
+                        # what the user originally asked. Task 14.5.
+                        "input_audio_transcription": {"model": "whisper-1"},
                     },
                 }
             )
@@ -128,9 +135,25 @@ class OpenAIRealtimeProvider(VoiceProvider):
             if hasattr(self, "on_interrupted"):
                 await self.on_interrupted()
 
+        elif etype == "response.audio_transcript.done":
+            # Server emits full assistant text once the audio reply is complete.
+            # Buffered here so on_turn_end can record it into session history
+            # (otherwise model switching would lose all OpenAI conversation
+            # context — see Issue #6 / Task 14.5).
+            self._last_transcript = event.get("transcript", "")
+
+        elif etype == "conversation.item.input_audio_transcription.completed":
+            # Whisper-transcribed user speech. Captured for session history
+            # so a follow-up GLM session knows what the user actually asked.
+            self._last_user_transcript = event.get("transcript", "")
+
         elif etype == "response.done":
+            text = self._last_transcript
+            user_text = self._last_user_transcript
+            self._last_transcript = ""
+            self._last_user_transcript = ""
             if hasattr(self, "on_turn_end"):
-                await self.on_turn_end("")
+                await self.on_turn_end(text, user_text)
 
         elif etype == "error":
             error = event.get("error", {})

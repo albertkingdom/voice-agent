@@ -21,7 +21,7 @@ class SessionConfig:
 
 class VoiceProvider(ABC):
     on_audio_chunk: Callable[[bytes], Awaitable[None]]
-    on_turn_end: Callable[[str], Awaitable[None]]
+    on_turn_end: Callable[..., Awaitable[None]]  # (text, user_text="") — user_text optional
     on_interrupted: Callable[[], Awaitable[None]]
     on_error: Callable[[Exception], Awaitable[None]]
 
