@@ -15,7 +15,7 @@ from app.vad.silero import SileroVAD
 
 logger = logging.getLogger(__name__)
 
-# VAD debounce — same thresholds as QwenOmniProvider
+# VAD debounce thresholds for end-of-speech detection
 SPEECH_START_CHUNKS = 2   # 2 × 100ms = 200ms to enter speaking state
 SILENCE_END_CHUNKS = 8    # 8 × 100ms = 800ms of silence to fire request
 PRE_ROLL_CHUNKS = 3       # 3 × 100ms = 300ms of audio kept before speech_start
