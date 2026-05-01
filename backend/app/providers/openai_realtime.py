@@ -55,6 +55,31 @@ class OpenAIRealtimeProvider(VoiceProvider):
             )
         )
 
+        # Pre-populate conversation with prior turns so the model retains
+        # context across a model switch (Task 14.5). Without this, switching
+        # GLM → OpenAI starts a fresh OpenAI session with no memory of the
+        # earlier conversation. User-side placeholder "[語音]" is sent as-is;
+        # OpenAI tolerates it but cannot recover what the user actually asked
+        # — full fix needs Whisper transcription on the GLM side.
+        for turn in session_config.get_history():
+            role = turn.get("role")
+            content = turn.get("content", "")
+            if not content or role not in ("user", "assistant"):
+                continue
+            content_type = "input_text" if role == "user" else "text"
+            await self._ws.send(
+                json.dumps(
+                    {
+                        "type": "conversation.item.create",
+                        "item": {
+                            "type": "message",
+                            "role": role,
+                            "content": [{"type": content_type, "text": content}],
+                        },
+                    }
+                )
+            )
+
         self._recv_task = asyncio.create_task(self._recv_loop())
 
     async def send_audio(self, chunk: bytes) -> None:
