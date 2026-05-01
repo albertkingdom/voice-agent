@@ -114,11 +114,12 @@ self._vad_blocked_until = max(self._vad_blocked_until, time.monotonic() + durati
 
 之前以為的「重採樣 click 引發 echo」假設不成立——使用者描述是連續雜訊不是 click，所以 resample 不是主因。先做下面這一個修法就夠了：
 
-**前端靜音（首選）**
+**前端靜音（首選，已實作為 provider-aware guard）**
 - 位置：`frontend/src/components/VoiceSession.tsx`
-- 邏輯：`recorder.onChunk` 當 `queueRef.current?.isPlaying()` 為 true 時不送 `audio_chunk`
-- 優點：echo 物理上不可能進到後端、實作 5 行程式、最徹底
-- 缺點：完全擋掉 barge-in（模型講話中無法用語音打斷，要按按鈕）
+- 邏輯：`recorder.onChunk` 當 **active provider 是 `glm4-local`** 且 `queueRef.current?.isPlaying()` 為 true 時不送 `audio_chunk`。OpenAI Realtime 不啟用此 guard，讓 server-side VAD 可偵測 barge-in。
+- Provider 由 `session_started` / `model_info` 事件帶回 `activeProviderRef`
+- 優點：GLM echo 物理上不可能進到後端；OpenAI barge-in 不受影響
+- 缺點：GLM 模式下完全擋掉 barge-in（模型講話中無法用語音打斷，要按按鈕）— 因為 GLM 本身不支援 server-side barge-in，這個限制不可避免
 
 **後端 cooldown（替代方案，保留 barge-in）**
 - 位置：`backend/app/providers/glm4_voice.py`
