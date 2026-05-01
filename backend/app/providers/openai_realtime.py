@@ -4,8 +4,8 @@ import logging
 
 import websockets
 
-from app.audio.utils import b64_encode, b64_decode, upsample_to_24k
-from app.providers.base import VoiceProvider, SessionConfig
+from app.audio.utils import b64_decode, b64_encode, upsample_to_24k
+from app.providers.base import SessionConfig, VoiceProvider
 
 logger = logging.getLogger(__name__)
 

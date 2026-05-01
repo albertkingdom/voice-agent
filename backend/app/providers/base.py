@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Awaitable, Callable
 
 
 @dataclass
@@ -35,7 +35,7 @@ class VoiceProvider(ABC):
     @abstractmethod
     async def send_audio(self, chunk: bytes) -> None: ...
 
-    async def end_of_speech(self) -> None:
+    async def end_of_speech(self) -> None:  # noqa: B027 - optional hook, intentionally non-abstract
         """Called when user stops speaking. Override to commit audio and request response."""
 
     @abstractmethod

@@ -4,8 +4,8 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.ws.voice import router as ws_router
 from app.api.models import router as models_router
+from app.ws.voice import router as ws_router
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),

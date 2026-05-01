@@ -168,8 +168,10 @@ class GLM4VoiceProvider(VoiceProvider):
         assistant_pcm = bytearray()
         total_audio_bytes = 0
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                async with client.stream("POST", url, json=payload) as resp:
+            async with (
+                httpx.AsyncClient(timeout=120.0) as client,
+                client.stream("POST", url, json=payload) as resp,
+            ):
                     resp.raise_for_status()
                     async for line in resp.aiter_lines():
                         if self._cancelled:

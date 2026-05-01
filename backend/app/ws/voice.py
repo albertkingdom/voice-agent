@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import logging
 
@@ -42,10 +43,8 @@ async def voice_ws(websocket: WebSocket) -> None:
     provider_ref: list = [None]
 
     async def send(msg: dict) -> None:
-        try:
+        with contextlib.suppress(Exception):
             await websocket.send_text(json.dumps(msg))
-        except Exception:
-            pass
 
     def reset_idle_timer() -> None:
         nonlocal idle_task

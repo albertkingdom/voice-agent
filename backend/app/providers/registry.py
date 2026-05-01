@@ -1,9 +1,9 @@
 import os
-from typing import Callable
+from collections.abc import Callable
 
-from app.providers.base import VoiceProvider, SessionConfig
-from app.providers.openai_realtime import OpenAIRealtimeProvider
+from app.providers.base import SessionConfig, VoiceProvider
 from app.providers.glm4_voice import GLM4VoiceProvider
+from app.providers.openai_realtime import OpenAIRealtimeProvider
 from app.providers.ultravox_stub import UltravoxProvider
 
 LOCAL_MODEL_URL = os.getenv("LOCAL_MODEL_URL", "http://glm-4-voice:8000")
