@@ -1,5 +1,13 @@
 # Voice Agent Architecture
 
+## 版本紀錄
+
+| 版本 | 日期 | 更新說明 |
+|------|------|---------|
+| 0.3.0 | 2026-05-01 | 將 Gemini Live 標註為 planned；目前實作只有 OpenAI Realtime + GLM-4-Voice |
+| 0.2.0 | 2026-05-01 | 移除已放棄的 Qwen2.5-Omni / Moshi，改為 GLM-4-Voice + voice_bridge SSE |
+| 0.1.0 | 2026-04-25 | 初版：OpenSpec 設計階段，規劃支援 OpenAI / Gemini / Moshi / Qwen-Omni |
+
 ## 系統總覽
 
 ```
