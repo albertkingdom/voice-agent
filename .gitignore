@@ -25,3 +25,4 @@ models/
 
 # OS
 .DS_Store
+debug_audio/

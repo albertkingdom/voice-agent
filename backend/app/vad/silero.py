@@ -1,6 +1,5 @@
-import asyncio
 import logging
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 
 import numpy as np
 import torch
@@ -39,11 +38,18 @@ class SileroVAD:
         self._model.reset_states()
 
     def process_chunk(self, pcm16_bytes: bytes) -> bool:
-        """Return True if speech detected in this chunk."""
+        """Return True if speech detected in this chunk.
+
+        Silero VAD requires exactly 512 samples per call at 16 kHz.
+        Split the incoming chunk and return True if any sub-chunk exceeds threshold.
+        """
         audio = np.frombuffer(pcm16_bytes, dtype=np.int16).astype(np.float32) / 32768.0
-        tensor = torch.from_numpy(audio)
-        confidence = self._model(tensor, self._sample_rate).item()
-        return confidence >= self._threshold
+        window = 512 if self._sample_rate == 16000 else 256
+        for i in range(0, len(audio) - window + 1, window):
+            tensor = torch.from_numpy(audio[i : i + window])
+            if self._model(tensor, self._sample_rate).item() >= self._threshold:
+                return True
+        return False
 
     async def feed(self, pcm16_bytes: bytes) -> None:
         """Feed audio and trigger on_speech_start callback if speech detected."""

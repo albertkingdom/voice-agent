@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import logging
 
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-IDLE_TIMEOUT = 30.0
+IDLE_TIMEOUT = 120.0
 
 
 def _make_vad(provider_ref: list) -> SileroVAD:
@@ -42,10 +43,8 @@ async def voice_ws(websocket: WebSocket) -> None:
     provider_ref: list = [None]
 
     async def send(msg: dict) -> None:
-        try:
+        with contextlib.suppress(Exception):
             await websocket.send_text(json.dumps(msg))
-        except Exception:
-            pass
 
     def reset_idle_timer() -> None:
         nonlocal idle_task
@@ -61,10 +60,25 @@ async def voice_ws(websocket: WebSocket) -> None:
     async def on_audio_chunk(chunk: bytes) -> None:
         await send({"type": "audio_chunk", "data": b64_encode(chunk)})
 
-    async def on_turn_end() -> None:
+    async def on_turn_end(text: str = "", user_text: str = "") -> None:
         await send({"type": "turn_end"})
         if session:
-            session.add_turn("assistant", "")
+            # History pollution guard (known-issues.md Issue #4): if an echo
+            # cascade produces empty or pathologically short/long replies,
+            # skip recording the turn so the next prompt isn't poisoned.
+            stripped = text.strip()
+            if 2 <= len(stripped) <= 4000:
+                # Issue #6b / Task 14.5: prefer real user transcript when the
+                # provider supplies one (OpenAI Realtime via whisper-1).
+                # Falls back to "[語音]" placeholder for providers without
+                # built-in user-side transcription (e.g. GLM-4-Voice).
+                user_content = user_text.strip() or "[語音]"
+                session.add_turn("user", user_content)
+                session.add_turn("assistant", text)
+            else:
+                logger.warning(
+                    "Skipping assistant turn write (suspect text len=%d)", len(stripped)
+                )
 
     async def on_interrupted() -> None:
         await send({"type": "interrupt"})
@@ -74,10 +88,13 @@ async def voice_ws(websocket: WebSocket) -> None:
 
     async def _start_provider(provider_id: str, history: list[dict]) -> None:
         nonlocal provider, session, vad
+        # Live history accessor — fixes Issue #6a where history was a snapshot
+        # taken at session start and never updated as turns accumulated.
         config = registry.build_session_config(
             session_id=session.session_id,
             provider_id=provider_id,
             history=history,
+            get_history=lambda: session.history_dicts() if session else [],
         )
         p = registry.get_provider(provider_id)
         p.on_audio_chunk = on_audio_chunk
@@ -87,7 +104,7 @@ async def voice_ws(websocket: WebSocket) -> None:
         provider = p
         provider_ref[0] = p
 
-        vad = _make_vad(provider_ref) if config.base_url else None
+        vad = _make_vad(provider_ref) if (config.base_url and not p.handles_own_vad) else None
 
         await p.connect(config)
 
@@ -144,6 +161,15 @@ async def voice_ws(websocket: WebSocket) -> None:
             elif mtype == "switch_model":
                 new_model: str = msg.get("model", "")
                 old_history = session.history_dicts() if session else []
+
+                # Resolve "auto" to a concrete provider before instantiating —
+                # registry.get_provider("auto") would raise ValueError.
+                if new_model == "auto":
+                    new_model, reason = await auto_router.resolve()
+                    if new_model == "error":
+                        await send({"type": "error", "message": reason})
+                        continue
+                    await send({"type": "model_info", "model": new_model, "reason": reason})
 
                 if provider:
                     await provider.disconnect()

@@ -31,6 +31,10 @@ export function VoiceSession() {
   const queueRef = useRef<AudioQueue | null>(null)
   const micActiveRef = useRef(false)
   const sendRef = useRef<((msg: WsMessage) => void) | null>(null)
+  // Resolved provider id once session_started fires. Local providers (e.g.
+  // glm4-local) need front-end echo gating; cloud providers handle echo
+  // server-side and need mic chunks during playback for barge-in.
+  const activeProviderRef = useRef<string | null>(null)
 
   useEffect(() => {
     fetch('/api/models')
@@ -55,10 +59,15 @@ export function VoiceSession() {
       sendRef.current?.({ type: 'audio_end_ms', ms })
       setSessionState('listening')
     } else if (msg.type === 'turn_end') {
-      // Mic still open — return to listening so user can speak again
-      setSessionState(micActiveRef.current ? 'listening' : 'idle')
+      // If audio still buffered, let onPlaybackEnd handle the transition
+      if (!queueRef.current?.isPlaying()) {
+        setSessionState(micActiveRef.current ? 'listening' : 'idle')
+      }
     } else if (msg.type === 'session_started') {
       setErrorMsg(null)
+      activeProviderRef.current = msg.model ?? null
+    } else if (msg.type === 'model_info') {
+      activeProviderRef.current = msg.model ?? null
     } else if (msg.type === 'error') {
       setErrorMsg(msg.message ?? 'Unknown error')
     }
@@ -80,8 +89,17 @@ export function VoiceSession() {
     const recorder = new AudioRecorder()
     recorderRef.current = recorder
 
-    recorder.onChunk = (buf) =>
+    recorder.onChunk = (buf) => {
+      // Echo guard for local providers only (Issue #4): GLM has no
+      // server-side AEC/VAD so mic must be muted during playback to
+      // prevent the model's own audio from re-entering its VAD.
+      // OpenAI Realtime relies on mic chunks during playback for
+      // semantic VAD barge-in detection — gating those would break
+      // interrupt entirely. Cloud providers handle echo server-side.
+      const needsGuard = activeProviderRef.current === 'glm4-local'
+      if (needsGuard && queueRef.current?.isPlaying()) return
       sendRef.current?.({ type: 'audio_chunk', data: arrayBufferToBase64(buf) })
+    }
     recorder.onStop = () => setInputAnalyser(null)
     recorder.onError = (err) => {
       setErrorMsg(err.message)
@@ -99,6 +117,7 @@ export function VoiceSession() {
     recorderRef.current = null
     queueRef.current?.interrupt()
     micActiveRef.current = false
+    activeProviderRef.current = null
     setMicActive(false)
     setSessionState('idle')
   }

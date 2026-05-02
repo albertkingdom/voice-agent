@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import os
 
@@ -6,7 +5,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-LOCAL_HEALTH_URL = os.getenv("LOCAL_MODEL_HEALTH_URL", "http://vllm-omni:8000/health")
+LOCAL_HEALTH_URL = os.getenv("LOCAL_MODEL_HEALTH_URL", "http://glm-4-voice:8000/health")
 PREFER_LOCAL = os.getenv("MODEL_PREFERENCE", "auto") == "prefer_local"
 PREFER_CLOUD = os.getenv("MODEL_PREFERENCE", "auto") == "prefer_cloud"
 HEALTH_TIMEOUT = 2.0
@@ -37,12 +36,12 @@ class AutoModelRouter:
 
         if PREFER_LOCAL:
             if local_ok:
-                return "qwen-local", "local model healthy"
+                return "glm4-local", "local model healthy"
             return "error", "prefer_local set but local model unavailable"
 
         # auto: local-first
         if local_ok:
-            return "qwen-local", "local model healthy (auto)"
+            return "glm4-local", "local model healthy (auto)"
 
         if os.getenv("OPENAI_API_KEY", ""):
             return "openai", "local unavailable, fallback to cloud"

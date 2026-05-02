@@ -50,7 +50,6 @@ export class AudioQueue {
     source.start(this.nextPlayAt)
     const duration = float32.length / PLAYBACK_SAMPLE_RATE
     this.nextPlayAt += duration
-    this.totalDuration += duration
     this.sources.push(source)
 
     source.onended = () => {
@@ -59,6 +58,10 @@ export class AudioQueue {
         this.onPlaybackEnd?.()
       }
     }
+  }
+
+  isPlaying(): boolean {
+    return this.sources.length > 0
   }
 
   /** Stop all playback immediately and return how many ms were played. */

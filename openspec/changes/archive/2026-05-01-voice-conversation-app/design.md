@@ -4,6 +4,28 @@
 
 參考：proposal.md（動機與需求）、specs/**（各 capability 規格）
 
+## 版本紀錄
+
+| 版本 | 日期 | 更新說明 |
+|------|------|---------|
+| 0.3.0 | 2026-05-01 | 標註各 provider 實作狀態（OpenAI / GLM-4-Voice 已實作；Gemini / Moshi / Ultravox 為 deferred） |
+| 0.2.0 | 2026-05-01 | 本地模型方案改為 GLM-4-Voice（取代 Qwen2.5-Omni，原因見 `local-model-findings.md`） |
+| 0.1.0 | 2026-04-25 | 初版設計：規劃支援 OpenAI / Gemini / Moshi / Qwen-Omni |
+
+## Provider 實作狀態（截至 0.3.0）
+
+| Provider | 狀態 | 備註 |
+|----------|------|------|
+| OpenAI Realtime | ✅ 已實作 | `openai_realtime.py`，含 server-side VAD、barge-in、history replay |
+| GLM-4-Voice 9B (local) | ✅ 已實作 | `glm4_voice.py` + `glm_voice/voice_bridge.py`（SSE）；含 reference audio、warmup、noise guard |
+| Auto Router | ✅ 已實作 | `auto_router.py`，依本地健康狀態 + 偏好設定路由 |
+| Ultravox | 🟡 stub | `ultravox_stub.py` 預留 ABC 實作位置；MVP 不啟用 |
+| Gemini Live | ⏸ deferred | 設計章節保留作未來擴充參考；尚未建立 `gemini_live.py` |
+| Moshi | ⏸ deferred | 設計章節保留作未來擴充參考；尚未建立 provider |
+| Qwen2.5-Omni | ❌ 已放棄 | vLLM-Omni 三階段在單張 24 GiB GPU 配置失敗，詳見 `local-model-findings.md` |
+
+> 下方 Decisions / Audio 格式 / Barge-in 表格中提及 Gemini / Ultravox / Moshi 為**設計階段保留**，描述未來實作該 provider 時應遵循的規格，不代表目前 codebase 已存在對應 class。
+
 ---
 
 ## Goals / Non-Goals
@@ -30,6 +52,28 @@
 **理由**：Python 生態對 ML / audio 處理支援最好（`numpy`、`soundfile`、`librosa`），且 FastAPI 的 async WebSocket 足以應付原型需求。
 
 **捨棄方案**：Node.js（音訊處理套件不成熟）、Go（Provider SDK 支援少）。
+
+---
+
+### 開發環境：全 Docker 化
+
+所有服務（backend、frontend、glm-4-voice）均透過 `docker compose` 啟動，不需在本機安裝 Python 或 Node.js：
+
+```bash
+# 僅 Cloud provider（不需 GPU）
+docker compose up
+
+# 含本地模型（需 NVIDIA GPU ~12GB VRAM）
+docker compose --profile local-model up
+```
+
+| Service | Image | Port |
+|---------|-------|------|
+| `frontend` | `node:20-alpine` | 5173 |
+| `backend` | 自建（`backend/Dockerfile`） | 8080 |
+| `glm-4-voice` | 自建（`glm_voice/Dockerfile`） | 8001 |
+
+前端透過 `BACKEND_URL` / `BACKEND_WS_URL` 環境變數指向 `backend:8000`（Docker 內部網路），省去 WSL 的 Node.js 安裝問題。
 
 ---
 
@@ -78,12 +122,14 @@ class VoiceProvider(ABC):
 
 **MVP 實作的 Provider：**
 - **Cloud**：OpenAI Realtime API（文件最完整、Semantic VAD、中英文支援）
-- **本地**：Qwen2.5-Omni-3B AWQ via vLLM-Omni（Docker 部署，OpenAI adapter 直接複用，原生中文支援）
+- **本地**：GLM-4-Voice-9B int4 via 自建 voice bridge（Docker 部署，獨立 `GLM4VoiceProvider`，原生中文支援）
 
 選擇原因：
 - Moshi 僅支援英文，排除
-- Qwen2.5-Omni 透過 vLLM-Omni 提供 OpenAI 相容 `/v1/realtime` 端點，`OpenAIRealtimeProvider` 只需改 base URL
-- 使用情境中文為主夾雜英文，Qwen 系列中文能力最強
+- Qwen2.5-Omni 在單張 ~24 GiB GPU 上無法穩定運行（見 `local-model-findings.md`）：vLLM-Omni 三階段 pipeline 記憶體峰值超出單卡限制
+- GLM-4-Voice-9B int4 僅需 ~12 GB VRAM，單張 RTX 4090（24 GB）可輕鬆運行
+- GLM-4-Voice 架構較單純：語音 tokenizer（Whisper-based VQ encoder）+ LLM + flow-based audio decoder，無 vLLM-Omni 的多 process 拆分問題
+- 使用情境中文為主夾雜英文，GLM 系列（智譜 AI）中文能力強
 - Docker 部署確保環境一致性，不依賴本機 Python 環境
 
 **Ultravox 預留擴充空間：**
@@ -139,7 +185,7 @@ OpenAI Realtime API 同時支援 WebRTC 與 WebSocket。**選擇 WebSocket 的�
 | Provider | 需要 `audio_end_ms`？ | 原因 |
 |---|---|---|
 | OpenAI Realtime（WebSocket） | ✅ 需要 | OpenAI 不知道前端實際播放位置，需手動 `conversation.item.truncate` |
-| Qwen2.5-Omni via vLLM-Omni | ✅ 可能需要 | 使用 OpenAI 相容協議，`conversation.item.truncate` 應同樣適用，待驗證 |
+| Qwen2.5-Omni via vLLM-Omni | ❌ 不需要 | Turn-based 架構：回應為完整音訊，不存在「播放中被打斷」場景 |
 | Gemini Live | ❌ 不需要 | 收到 `interrupted: true` 時 Gemini 自動管理 context，無需手動 truncate |
 | Ultravox | ❌ 不需要 | 有自己的中斷協議（`PlaybackClearBuffer`），context 由 Ultravox 自行處理 |
 | Moshi | ❌ 不需要 | 全雙工架構，雙路音訊同時流動，沒有「回應被截斷」的概念 |
@@ -242,17 +288,68 @@ python -m moshi.server --hf-repo kyutai/moshiko-pytorch-bf16
 # → localhost:8998
 ```
 
-#### Qwen2.5-Omni / Qwen3-Omni（vLLM-Omni）
+#### GLM-4-Voice（自建 voice bridge）
 
-Alibaba 維護了一個 vLLM fork（**vLLM-Omni**），專門支援 Omni 系列模型，並提供 **OpenAI Realtime API 相容的 `/v1/realtime` WebSocket endpoint**：
+智譜 AI 的 GLM-4-Voice 是端到端語音對話模型，pipeline 分三個組件：
 
-```bash
-pip install vllm>=0.8.5  # 或 vllm-omni
-vllm serve Qwen/Qwen2.5-Omni-7B --dtype auto
-# → localhost:8000/v1/realtime（OpenAI Realtime 相容）
+| 組件 | 模型 | 說明 |
+|------|------|------|
+| 語音 tokenizer | `THUDM/glm-4-voice-tokenizer`（Whisper-large-v3 + VQ layer） | 將音訊量化為離散 token，12.5 tokens/sec |
+| LLM | `THUDM/glm-4-voice-9b`（9B params，BitsAndBytes NF4 int4，~12 GB VRAM） | 接受交錯文字/音訊 token，輸出交錯回應 |
+| 音訊 decoder | `THUDM/glm-4-voice-decoder`（flow-matching + HiFT vocoder） | 將音訊 token 解碼為 22050 Hz 波形 |
+
+```
+音訊輸入（16kHz WAV）
+  → WhisperVQEncoder → <|audio_N|> tokens（12.5/sec）
+  → GLM-4-Voice LLM generate（int4）→ 交錯 text + audio token stream
+  → AudioDecoder（分段，block_size [25,50,100,150,200] tokens）→ 22050 Hz WAV chunks
+  → 後端重採樣至 24kHz PCM16 → 前端播放
 ```
 
-**關鍵優勢**：endpoint 格式與 OpenAI Realtime API 相同，`OpenAIRealtimeProvider` adapter 可直接複用，只需改 base URL。
+**為何不能用 vLLM-Omni / OpenAI-compatible API：**
+GLM-4-Voice 無公開的 OpenAI-compatible 伺服器。官方僅提供 Gradio demo（`web_demo.py`）與底層 `model_server.py`（只處理 LLM，不含 tokenizer / decoder）。需自建 bridge 整合三個組件。
+
+**部署方式：自建 `glm_voice/` Docker service（profiles: local-model）**
+
+```
+glm_voice/
+  Dockerfile       ← pytorch/pytorch:2.3.0-cuda12.1-cudnn8-devel base
+                      git clone GLM-4-Voice repo + pip install deps + bitsandbytes
+  voice_bridge.py  ← FastAPI server，整合完整 pipeline
+```
+
+**voice_bridge.py API（SSE streaming）：**
+
+```
+POST /v1/voice/chat
+  Request:  { audio_b64: str, history: list[{role, content}],
+               temperature: float=0.2, max_new_tokens: int=2000 }
+  Response: SSE stream（Content-Type: text/event-stream）
+    data: {"type": "audio_chunk", "audio_b64": "<22050 Hz WAV block>"}
+    ...（每解碼一個 block 就 yield 一次）
+    data: {"type": "done", "text": "<完整文字回應>"}
+
+GET /health → {"status": "ok"}
+```
+
+SSE 讓 first-audio latency 約 2-5 秒（前 25 音訊 token 解碼完即送出），而非等全部生成（可能 20-30 秒）。
+
+**`GLM4VoiceProvider` 實作流程（VAD 在 Provider 內，與 voice_bridge 解耦）：**
+
+1. `send_audio()` 累積 PCM16 chunks；內建 Silero VAD（`handles_own_vad = True`）
+2. VAD 偵測靜音 → `_trigger_request()`：打包 buffer 為 WAV（base64），POST `{base_url}/v1/voice/chat`（`stream=True`）
+3. 逐行消費 SSE：
+   - `audio_chunk` → 解碼 WAV（22050 Hz）→ 重採樣至 24kHz PCM16 → `on_audio_chunk()`
+   - `done` → `on_turn_end()`
+
+**音訊格式轉換一覽：**
+
+| 階段 | 格式 |
+|------|------|
+| 前端 → 後端 | PCM16 16kHz（WebSocket） |
+| 後端 → voice_bridge | WAV 16kHz（base64，HTTP POST body） |
+| voice_bridge → 後端 | WAV 22050 Hz（base64，SSE chunks） |
+| 後端 → 前端 | PCM16 24kHz（WebSocket，librosa 重採樣） |
 
 #### LLaMA-Omni2（HF Transformers + 自包 server）
 
@@ -277,7 +374,7 @@ python server.py  # 自行實作
 ## Risks / Trade-offs
 
 - **PCM16 上採樣品質** → OpenAI / Moshi 需要 24kHz，Python 端使用 `librosa.resample`；品質可接受但有微小延遲。
-- **Silero VAD 誤判** → Silero VAD 準確度在有背景噪音時下降；可提供靈敏度調整設定作為緩解。
+- **Silero VAD 誤判** → Silero VAD 準確度在有背景噪音時下降；可提供靈敏度調整設定作為緩解。使用喇叭時，前端 `echoCancellation: true`（WebRTC AEC）無法完全阻止回音送往後端——`AudioRecorder.onChunk` 無條件每 100ms 送出音訊，不感知 AudioQueue 播放狀態；AEC 是信號處理層，對突發 noise burst 反應不及。耳機使用者無此問題（物理隔絕）。
 - **模型切換中斷體驗** → 切換模型需要重建 session，約 1-2 秒空白；前端需顯示明確的切換中狀態。
 - **Provider API 費用** → Cloud API 按使用量計費，原型階段應設計使用量上限保護。
 - **本地模型量化與低資源部署** → 各模型量化支援程度不一，影響可部署的硬體範圍：
@@ -286,16 +383,15 @@ python server.py  # 自行實作
   |------|---------|----------|-----------|
   | Moshi MLX | q4 / q8（MLX） | Apple Silicon only | ❌ 僅 Apple Silicon |
   | Moshi PyTorch | ❌ 不支援量化 | 24GB | ❌ |
-  | Qwen2.5-Omni-3B | AWQ INT4 | ~3GB | ⚠️ 延遲過高 |
-  | Qwen2.5-Omni-7B | AWQ INT4 | ~5GB | ⚠️ 延遲過高 |
+  | GLM-4-Voice-9B | BitsAndBytes NF4 int4 | ~12GB | ⚠️ 延遲過高 |
   | LLaMA-Omni2-0.5B | HF FP16 | ~2GB | ⚠️ 延遲過高 |
 
   **CPU only 機器無法滿足即時語音延遲要求（< 1.5s）**，Auto Router 應在此情況強制 fallback 至 Cloud API。
   
   分層策略：
   - Tier 0（CPU only）→ 強制 Cloud API
-  - Tier 1（4–8GB VRAM）→ Qwen2.5-Omni-3B AWQ
-  - Tier 2（8–16GB VRAM）→ Qwen2.5-Omni-7B AWQ
+  - Tier 1（< 12GB VRAM）→ 強制 Cloud API（GLM-4-Voice int4 最低需求）
+  - Tier 2（12–24GB VRAM）→ GLM-4-Voice-9B int4
   - Tier 3（Apple Silicon）→ Moshi MLX q8
   - Tier 4（24GB+ VRAM）→ Moshi PyTorch / 全精度
 
@@ -312,6 +408,6 @@ python server.py  # 自行實作
   此功能讓同一份程式碼在 M3 Max、RTX 4090、低資源車用 GPU 上均能自動選到可執行的模型，不需人工介入。MVP 階段部署者手動配置，此需求列為 v2。
 
 
-- **Qwen3.5 Omni WebSocket 協議**：官方文件尚未確認本地部署的 WebSocket API 格式，adapter 實作可能需要額外研究。
+- **GLM-4-Voice first-audio latency 實測**：SSE 分段解碼（block_size 25→200 tokens）理論上 first audio ~2-5s，但受 int4 量化速度、GPU 排程影響，實際延遲待測量。
 - **Moshi 最新版本相容性**：Moshi 商業化後（Gradium）API 是否有變更，需確認開源版本仍可用。
 - **前端框架版本**：是否使用 React 19 的 concurrent features？原型階段建議維持 React 18 穩定版。

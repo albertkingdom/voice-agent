@@ -1,4 +1,4 @@
-from app.providers.base import VoiceProvider, SessionConfig
+from app.providers.base import SessionConfig, VoiceProvider
 
 
 class UltravoxProvider(VoiceProvider):

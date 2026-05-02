@@ -1,4 +1,19 @@
 services:
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "5173:5173"
+    environment:
+      - BACKEND_URL=http://backend:8000
+      - BACKEND_WS_URL=ws://backend:8000
+    depends_on:
+      - backend
+    command: sh -c "npm install && npm run dev -- --host"
+    restart: unless-stopped
+
   backend:
     build:
       context: ./backend
@@ -6,25 +21,25 @@ services:
       - "8080:8000"
     volumes:
       - ./backend:/app
+      - ./debug_audio:/app/debug_audio
     env_file:
       - .env
+    environment:
+      - GLM_VOICE_DEBUG_DIR=/app/debug_audio
     restart: unless-stopped
 
-  vllm-omni:
-    image: vllm/vllm-openai:latest
-    ports:
-      - "8001:8000"
+  glm-4-voice:
+    build:
+      context: ./glm_voice
     volumes:
-      - huggingface_cache:/root/.cache/huggingface
+      - ${HF_CACHE_DIR:-./models/huggingface}:/root/.cache/huggingface
+      - ./glm_voice/voice_bridge.py:/app/voice_bridge.py
+      - ./glm_voice/ref_voice.wav:/app/ref_voice.wav:ro
     environment:
       - HUGGING_FACE_HUB_TOKEN=${HUGGING_FACE_HUB_TOKEN:-}
-    command: >
-      --model Qwen/Qwen2.5-Omni-3B-AWQ
-      --dtype auto
-      --quantization awq
-      --max-model-len 4096
-      --enable-prefix-caching
-      --served-model-name qwen2.5-omni-3b
+      - CUDA_VISIBLE_DEVICES=0
+      - GLM_VOICE_REF_AUDIO=/app/ref_voice.wav
+    ipc: host
     deploy:
       resources:
         reservations:
@@ -36,5 +51,4 @@ services:
       - local-model
     restart: unless-stopped
 
-volumes:
-  huggingface_cache:
+# huggingface_cache volume removed; model weights stored on host via HF_CACHE_DIR
