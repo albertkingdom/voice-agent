@@ -21,6 +21,10 @@ def _load_model():
     return _model, _utils
 
 
+# Silence chunks needed after speech to fire on_speech_end (10 × 100ms = 1s)
+_SILENCE_END_CHUNKS = 10
+
+
 class SileroVAD:
     """
     Wraps Silero VAD for server-side voice activity detection.
@@ -33,9 +37,14 @@ class SileroVAD:
         self._model, _ = _load_model()
         self._model.reset_states()
         self.on_speech_start: Callable[[], Awaitable[None]] | None = None
+        self.on_speech_end: Callable[[], Awaitable[None]] | None = None
+        self._in_speech: bool = False
+        self._silence_count: int = 0
 
     def reset(self) -> None:
         self._model.reset_states()
+        self._in_speech = False
+        self._silence_count = 0
 
     def process_chunk(self, pcm16_bytes: bytes) -> bool:
         """Return True if speech detected in this chunk.
@@ -52,6 +61,20 @@ class SileroVAD:
         return False
 
     async def feed(self, pcm16_bytes: bytes) -> None:
-        """Feed audio and trigger on_speech_start callback if speech detected."""
-        if self.process_chunk(pcm16_bytes) and self.on_speech_start:
-            await self.on_speech_start()
+        """Feed audio and trigger on_speech_start / on_speech_end callbacks."""
+        is_speech = self.process_chunk(pcm16_bytes)
+
+        if is_speech:
+            self._silence_count = 0
+            if not self._in_speech:
+                self._in_speech = True
+                if self.on_speech_start:
+                    await self.on_speech_start()
+        else:
+            if self._in_speech:
+                self._silence_count += 1
+                if self._silence_count >= _SILENCE_END_CHUNKS:
+                    self._in_speech = False
+                    self._silence_count = 0
+                    if self.on_speech_end:
+                        await self.on_speech_end()

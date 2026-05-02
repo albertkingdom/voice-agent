@@ -3,12 +3,17 @@ import os
 
 import httpx
 
+from app.router.capabilities import RequiredCapabilities
+
 logger = logging.getLogger(__name__)
 
 LOCAL_HEALTH_URL = os.getenv("LOCAL_MODEL_HEALTH_URL", "http://glm-4-voice:8000/health")
 PREFER_LOCAL = os.getenv("MODEL_PREFERENCE", "auto") == "prefer_local"
 PREFER_CLOUD = os.getenv("MODEL_PREFERENCE", "auto") == "prefer_cloud"
 HEALTH_TIMEOUT = 2.0
+
+_LOCAL_PROVIDER = "glm4-local"
+_CLOUD_PROVIDER = "openai"
 
 
 async def _ping_local() -> bool:
@@ -21,32 +26,51 @@ async def _ping_local() -> bool:
 
 
 class AutoModelRouter:
-    async def resolve(self) -> tuple[str, str]:
+    async def resolve(
+        self, required: RequiredCapabilities | None = None
+    ) -> tuple[str, str]:
         """
         Returns (provider_id, reason).
-        Decision logic:
-          prefer_cloud → always cloud
-          prefer_local → local if healthy, else error
-          auto → local if healthy, else cloud if OPENAI_API_KEY set, else error
+
+        Routing order:
+          1. Capability filter — exclude providers that lack required capabilities
+          2. prefer_cloud / prefer_local / auto health-check within filtered set
         """
+        from app.providers.registry import registry
+
+        req = required or RequiredCapabilities()
+        cap_set = req.as_frozenset()
+
+        candidates = set(registry.filter_by_capabilities(cap_set))
+
+        if not candidates:
+            return "error", "no provider supports required capabilities"
+
         if PREFER_CLOUD:
-            return "openai", "prefer_cloud setting"
+            if _CLOUD_PROVIDER in candidates:
+                return _CLOUD_PROVIDER, "prefer_cloud setting"
+            return "error", "prefer_cloud set but cloud provider lacks required capabilities"
 
         local_ok = await _ping_local()
 
         if PREFER_LOCAL:
-            if local_ok:
-                return "glm4-local", "local model healthy"
+            if _LOCAL_PROVIDER in candidates and local_ok:
+                return _LOCAL_PROVIDER, "local model healthy"
+            if _LOCAL_PROVIDER not in candidates:
+                return "error", "prefer_local set but local provider lacks required capabilities"
             return "error", "prefer_local set but local model unavailable"
 
-        # auto: local-first
-        if local_ok:
-            return "glm4-local", "local model healthy (auto)"
+        # auto: local-first within capable candidates
+        if _LOCAL_PROVIDER in candidates and local_ok:
+            return _LOCAL_PROVIDER, "local model healthy (auto)"
 
-        if os.getenv("OPENAI_API_KEY", ""):
-            return "openai", "local unavailable, fallback to cloud"
+        if _CLOUD_PROVIDER in candidates and os.getenv("OPENAI_API_KEY", ""):
+            return _CLOUD_PROVIDER, "local unavailable, fallback to cloud"
 
-        return "error", "no available provider (set OPENAI_API_KEY or start local model)"
+        if not local_ok:
+            return "error", "no available provider (set OPENAI_API_KEY or start local model)"
+
+        return "error", "no available provider with required capabilities"
 
 
 auto_router = AutoModelRouter()

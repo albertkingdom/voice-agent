@@ -5,7 +5,7 @@ import logging
 import websockets
 
 from app.audio.utils import b64_decode, b64_encode, upsample_to_24k
-from app.providers.base import SessionConfig, VoiceProvider
+from app.providers.base import Capability, SessionConfig, VoiceProvider
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +14,8 @@ DEFAULT_MODEL = "gpt-4o-realtime-preview"
 
 
 class OpenAIRealtimeProvider(VoiceProvider):
+    capabilities: frozenset[str] = frozenset({Capability.TOOL_CALL})
+
     def __init__(self) -> None:
         self._ws: websockets.WebSocketClientProtocol | None = None
         self._config: SessionConfig | None = None
@@ -35,24 +37,23 @@ class OpenAIRealtimeProvider(VoiceProvider):
         self._ws = await websockets.connect(url, extra_headers=headers)
 
         # Configure session
+        session_payload: dict = {
+            "modalities": ["audio", "text"],
+            "instructions": session_config.system_prompt,
+            "input_audio_format": "pcm16",
+            "output_audio_format": "pcm16",
+            "turn_detection": {"type": "server_vad"},
+            # Transcribe user audio so the user side of session
+            # history has real text (instead of "[語音]"
+            # placeholder). Lets a follow-up GLM session see
+            # what the user originally asked. Task 14.5.
+            "input_audio_transcription": {"model": "whisper-1"},
+        }
+        if session_config.tools:
+            session_payload["tools"] = session_config.tools
+            session_payload["tool_choice"] = "auto"
         await self._ws.send(
-            json.dumps(
-                {
-                    "type": "session.update",
-                    "session": {
-                        "modalities": ["audio", "text"],
-                        "instructions": session_config.system_prompt,
-                        "input_audio_format": "pcm16",
-                        "output_audio_format": "pcm16",
-                        "turn_detection": {"type": "server_vad"},
-                        # Transcribe user audio so the user side of session
-                        # history has real text (instead of "[語音]"
-                        # placeholder). Lets a follow-up GLM session see
-                        # what the user originally asked. Task 14.5.
-                        "input_audio_transcription": {"model": "whisper-1"},
-                    },
-                }
-            )
+            json.dumps({"type": "session.update", "session": session_payload})
         )
 
         # Pre-populate conversation with prior turns so the model retains
