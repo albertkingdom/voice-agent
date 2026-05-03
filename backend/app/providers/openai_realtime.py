@@ -5,7 +5,7 @@ import logging
 import websockets
 
 from app.audio.utils import b64_decode, b64_encode, upsample_to_24k
-from app.providers.base import SessionConfig, VoiceProvider
+from app.providers.base import Capability, SessionConfig, VoiceProvider
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +14,8 @@ DEFAULT_MODEL = "gpt-4o-realtime-preview"
 
 
 class OpenAIRealtimeProvider(VoiceProvider):
+    capabilities: frozenset[str] = frozenset({Capability.TOOL_CALL})
+
     def __init__(self) -> None:
         self._ws: websockets.WebSocketClientProtocol | None = None
         self._config: SessionConfig | None = None
@@ -21,6 +23,10 @@ class OpenAIRealtimeProvider(VoiceProvider):
         self._current_item_id: str | None = None
         self._last_transcript: str = ""
         self._last_user_transcript: str = ""
+        # Function call accumulation state
+        self._fn_call_item_id: str | None = None
+        self._fn_call_name: str | None = None
+        self._fn_call_args: str = ""
 
     async def connect(self, session_config: SessionConfig) -> None:
         self._config = session_config
@@ -35,24 +41,23 @@ class OpenAIRealtimeProvider(VoiceProvider):
         self._ws = await websockets.connect(url, extra_headers=headers)
 
         # Configure session
+        session_payload: dict = {
+            "modalities": ["audio", "text"],
+            "instructions": session_config.system_prompt,
+            "input_audio_format": "pcm16",
+            "output_audio_format": "pcm16",
+            "turn_detection": {"type": "server_vad"},
+            # Transcribe user audio so the user side of session
+            # history has real text (instead of "[語音]"
+            # placeholder). Lets a follow-up GLM session see
+            # what the user originally asked. Task 14.5.
+            "input_audio_transcription": {"model": "whisper-1"},
+        }
+        if session_config.tools:
+            session_payload["tools"] = session_config.tools
+            session_payload["tool_choice"] = "auto"
         await self._ws.send(
-            json.dumps(
-                {
-                    "type": "session.update",
-                    "session": {
-                        "modalities": ["audio", "text"],
-                        "instructions": session_config.system_prompt,
-                        "input_audio_format": "pcm16",
-                        "output_audio_format": "pcm16",
-                        "turn_detection": {"type": "server_vad"},
-                        # Transcribe user audio so the user side of session
-                        # history has real text (instead of "[語音]"
-                        # placeholder). Lets a follow-up GLM session see
-                        # what the user originally asked. Task 14.5.
-                        "input_audio_transcription": {"model": "whisper-1"},
-                    },
-                }
-            )
+            json.dumps({"type": "session.update", "session": session_payload})
         )
 
         # Pre-populate conversation with prior turns so the model retains
@@ -142,6 +147,31 @@ class OpenAIRealtimeProvider(VoiceProvider):
             if hasattr(self, "on_error"):
                 await self.on_error(e)
 
+    async def _execute_function_call(self) -> None:
+        if not self._ws or not self._fn_call_item_id or not self._fn_call_name:
+            return
+        from app.tools.executor import execute
+        try:
+            args = json.loads(self._fn_call_args) if self._fn_call_args else {}
+        except json.JSONDecodeError:
+            args = {}
+        logger.info("Executing tool: %s args=%s", self._fn_call_name, args)
+        result = await execute(self._fn_call_name, args)
+        # Send function result back to OpenAI
+        await self._ws.send(json.dumps({
+            "type": "conversation.item.create",
+            "item": {
+                "type": "function_call_output",
+                "call_id": self._fn_call_item_id,
+                "output": result,
+            },
+        }))
+        # Ask OpenAI to continue generating the response
+        await self._ws.send(json.dumps({"type": "response.create"}))
+        self._fn_call_item_id = None
+        self._fn_call_name = None
+        self._fn_call_args = ""
+
     async def _handle_event(self, event: dict) -> None:
         etype = event.get("type", "")
 
@@ -154,6 +184,16 @@ class OpenAIRealtimeProvider(VoiceProvider):
             item = event.get("item", {})
             if item.get("type") == "message":
                 self._current_item_id = item.get("id")
+            elif item.get("type") == "function_call":
+                self._fn_call_item_id = item.get("call_id")
+                self._fn_call_name = item.get("name")
+                self._fn_call_args = ""
+
+        elif etype == "response.function_call_arguments.delta":
+            self._fn_call_args += event.get("delta", "")
+
+        elif etype == "response.function_call_arguments.done":
+            await self._execute_function_call()
 
         elif etype == "input_audio_buffer.speech_started":
             # Server VAD detected user speech — barge-in

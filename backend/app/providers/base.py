@@ -3,6 +3,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 
+class Capability:
+    TOOL_CALL = "tool_call"
+
+
 @dataclass
 class SessionConfig:
     session_id: str
@@ -17,6 +21,7 @@ class SessionConfig:
     get_history: Callable[[], list[dict]] = field(default=lambda: [])
     api_key: str = ""
     base_url: str = ""
+    tools: list[dict] = field(default_factory=list)
 
 
 class VoiceProvider(ABC):
@@ -28,6 +33,8 @@ class VoiceProvider(ABC):
     # Set True in subclasses that perform their own end-of-speech detection.
     # voice.py uses this to skip creating the barge-in VAD for that provider.
     handles_own_vad: bool = False
+
+    capabilities: frozenset[str] = frozenset()
 
     @abstractmethod
     async def connect(self, session_config: SessionConfig) -> None: ...

@@ -74,6 +74,22 @@ class ProviderRegistry:
             get_history=get_history or (lambda: history),
         )
 
+    def filter_by_capabilities(self, required: frozenset[str]) -> list[str]:
+        """Return provider IDs (excluding 'auto') that satisfy all required capabilities."""
+        if not required:
+            return [pid for pid in PROVIDER_CATALOG if pid != "auto"]
+        result = []
+        for pid, meta in PROVIDER_CATALOG.items():
+            if pid == "auto" or meta.get("unavailable"):
+                continue
+            try:
+                provider = self.get_provider(pid)
+            except ValueError:
+                continue
+            if required.issubset(provider.capabilities):
+                result.append(pid)
+        return result
+
     def catalog(self) -> dict[str, dict]:
         return PROVIDER_CATALOG
 

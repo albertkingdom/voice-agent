@@ -54,6 +54,7 @@ class GLM4VoiceProvider(VoiceProvider):
     """
 
     handles_own_vad = True
+    capabilities: frozenset[str] = frozenset()
 
     def __init__(self) -> None:
         self._config: SessionConfig | None = None
