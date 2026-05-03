@@ -57,7 +57,11 @@ class AutoModelRouter:
             if _LOCAL_PROVIDER in candidates and local_ok:
                 return _LOCAL_PROVIDER, "local model healthy"
             if _LOCAL_PROVIDER not in candidates:
-                return "error", "prefer_local set but local provider lacks required capabilities"
+                # Local lacks required capability — capability overrides preference, fall back to cloud
+                if _CLOUD_PROVIDER in candidates and os.getenv("OPENAI_API_KEY", ""):
+                    logger.info("prefer_local override: local lacks required capabilities, routing to cloud")
+                    return _CLOUD_PROVIDER, "local lacks required capabilities, fallback to cloud"
+                return "error", "no capable provider available"
             return "error", "prefer_local set but local model unavailable"
 
         # auto: local-first within capable candidates
