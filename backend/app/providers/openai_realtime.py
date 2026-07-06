@@ -10,7 +10,7 @@ from app.providers.base import Capability, SessionConfig, VoiceProvider
 logger = logging.getLogger(__name__)
 
 OPENAI_WS_URL = "wss://api.openai.com/v1/realtime"
-DEFAULT_MODEL = "gpt-4o-realtime-preview"
+DEFAULT_MODEL = "gpt-realtime-2"
 
 
 class OpenAIRealtimeProvider(VoiceProvider):
@@ -34,24 +34,25 @@ class OpenAIRealtimeProvider(VoiceProvider):
         model = session_config.model or DEFAULT_MODEL
 
         headers = {"Authorization": f"Bearer {session_config.api_key}"}
-        if "openai.com" in base_url:
-            headers["OpenAI-Beta"] = "realtime=v1"
 
         url = f"{base_url}?model={model}"
         self._ws = await websockets.connect(url, extra_headers=headers)
 
-        # Configure session
+        # Configure session (GA format)
         session_payload: dict = {
-            "modalities": ["audio", "text"],
+            "type": "realtime",
+            "output_modalities": ["audio"],
             "instructions": session_config.system_prompt,
-            "input_audio_format": "pcm16",
-            "output_audio_format": "pcm16",
-            "turn_detection": {"type": "server_vad"},
-            # Transcribe user audio so the user side of session
-            # history has real text (instead of "[語音]"
-            # placeholder). Lets a follow-up GLM session see
-            # what the user originally asked. Task 14.5.
-            "input_audio_transcription": {"model": "whisper-1"},
+            "audio": {
+                "input": {
+                    "format": {"type": "audio/pcm", "rate": 24000},
+                    "turn_detection": {"type": "semantic_vad"},
+                    "transcription": {"model": "whisper-1"},
+                },
+                "output": {
+                    "format": {"type": "audio/pcm", "rate": 24000},
+                },
+            },
         }
         if session_config.tools:
             session_payload["tools"] = session_config.tools
@@ -175,12 +176,12 @@ class OpenAIRealtimeProvider(VoiceProvider):
     async def _handle_event(self, event: dict) -> None:
         etype = event.get("type", "")
 
-        if etype == "response.audio.delta":
+        if etype in ("response.audio.delta", "response.output_audio.delta"):
             audio_bytes = b64_decode(event["delta"])
             if hasattr(self, "on_audio_chunk"):
                 await self.on_audio_chunk(audio_bytes)
 
-        elif etype == "response.output_item.added":
+        elif etype in ("response.output_item.added", "response.output_item.created"):
             item = event.get("item", {})
             if item.get("type") == "message":
                 self._current_item_id = item.get("id")
@@ -200,7 +201,7 @@ class OpenAIRealtimeProvider(VoiceProvider):
             if hasattr(self, "on_interrupted"):
                 await self.on_interrupted()
 
-        elif etype == "response.audio_transcript.done":
+        elif etype in ("response.audio_transcript.done", "response.output_audio_transcript.done"):
             # Server emits full assistant text once the audio reply is complete.
             # Buffered here so on_turn_end can record it into session history
             # (otherwise model switching would lose all OpenAI conversation

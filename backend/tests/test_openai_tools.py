@@ -18,7 +18,7 @@ async def test_connect_without_tools_no_tools_field():
 
     config = SessionConfig(
         session_id="test-1",
-        model="gpt-4o-realtime-preview",
+        model="gpt-realtime-2",
         api_key="sk-test",
         tools=[],
     )
@@ -59,7 +59,7 @@ async def test_connect_with_tools_includes_tools_field():
     ]
     config = SessionConfig(
         session_id="test-2",
-        model="gpt-4o-realtime-preview",
+        model="gpt-realtime-2",
         api_key="sk-test",
         tools=tools,
     )

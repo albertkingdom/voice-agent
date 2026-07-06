@@ -16,7 +16,7 @@ PROVIDER_CATALOG: dict[str, dict] = {
     "openai": {
         "label": "OpenAI Realtime",
         "type": "cloud",
-        "model": "gpt-4o-realtime-preview",
+        "model": "gpt-realtime-2",
         "requires_key": True,
     },
     "glm4-local": {
