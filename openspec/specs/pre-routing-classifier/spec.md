@@ -10,19 +10,19 @@
 - **THEN** 系統以空字串作為 transcript，繼續進行分類（分類器將降級至 fallback 行為）
 
 ### Requirement: 請求能力分類
-系統 SHALL 依據 transcript 文字判斷本輪請求所需的能力，輸出 `RequiredCapabilities` 結果供 router 使用。
 
-#### Scenario: 分類為需要 tool call
-- **WHEN** transcript 內容被判斷為需要呼叫外部工具（如查詢、計算、搜尋）
-- **THEN** 分類器回傳 `RequiredCapabilities(tool_call=True)`
+The system SHALL determine the capabilities required for the current turn from the transcript text and return a `RequiredCapabilities` result for the router. The classification SHALL delegate to the `embedding-classifier` capability as the primary logic; the keyword rule set is retained only as the embedding classifier's internal low-confidence fallback. Threshold values and fallback details are specified in the `embedding-classifier` capability spec and SHALL NOT be duplicated here.
 
-#### Scenario: 分類為不需要 tool call
-- **WHEN** transcript 內容被判斷為一般對話或問答
-- **THEN** 分類器回傳 `RequiredCapabilities(tool_call=False)`
+#### Scenario: Classification delegates to embedding classifier
+
+- **WHEN** a transcript is passed to `classify()`
+- **THEN** the result is produced by the `embedding-classifier` capability
+- **AND** the return type remains `RequiredCapabilities`, so the router call site is unchanged
 
 #### Scenario: 分類器發生例外
-- **WHEN** 分類器拋出例外（ASR 結果異常、模型呼叫失敗等）
-- **THEN** 系統回傳 `RequiredCapabilities(tool_call=True)` 作為安全 fallback，強制路由至 Cloud
+
+- **WHEN** the classifier raises any exception (model load failure, encode error, missing weights)
+- **THEN** the system returns `RequiredCapabilities(tool_call=True)` as a safe fallback
 
 ### Requirement: 分類結果供 Router 使用
 系統 SHALL 將 `RequiredCapabilities` 傳遞給 `AutoModelRouter`，在 capability filter 步驟使用。分類與路由為同步串行執行，分類完成後才進行路由。
