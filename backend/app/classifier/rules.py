@@ -1,7 +1,5 @@
 import logging
 
-from app.router.capabilities import RequiredCapabilities
-
 logger = logging.getLogger(__name__)
 
 _TOOL_CALL_KEYWORDS = [
@@ -14,12 +12,7 @@ _TOOL_CALL_KEYWORDS = [
 ]
 
 
-async def classify(transcript: str) -> RequiredCapabilities:
-    """Classify whether this transcript requires tool call capability."""
-    try:
-        lower = transcript.lower()
-        needs_tool = any(kw in lower for kw in _TOOL_CALL_KEYWORDS)
-        return RequiredCapabilities(tool_call=needs_tool)
-    except Exception:
-        logger.exception("Classifier error — falling back to tool_call=True")
-        return RequiredCapabilities(tool_call=True)
+def has_keyword_match(transcript: str) -> bool:
+    """Pure keyword matching helper, used by EmbeddingClassifier as a low-confidence fallback."""
+    lower = transcript.lower()
+    return any(kw in lower for kw in _TOOL_CALL_KEYWORDS)
