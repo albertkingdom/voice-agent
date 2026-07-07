@@ -22,6 +22,8 @@ services:
     volumes:
       - ./backend:/app
       - ./debug_audio:/app/debug_audio
+      - ${HF_CACHE_DIR:-./models/huggingface}:/root/.cache/huggingface
+      - torch_hub_cache:/root/.cache/torch/hub
     env_file:
       - .env
     environment:
@@ -52,3 +54,6 @@ services:
     restart: unless-stopped
 
 # huggingface_cache volume removed; model weights stored on host via HF_CACHE_DIR
+
+volumes:
+  torch_hub_cache:
