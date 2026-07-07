@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 
@@ -5,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.models import router as models_router
+from app.classifier import _classifier
 from app.ws.voice import router as ws_router
 
 logging.basicConfig(
@@ -23,3 +25,8 @@ app.add_middleware(
 
 app.include_router(ws_router)
 app.include_router(models_router, prefix="/api")
+
+
+@app.on_event("startup")
+async def _warmup_classifier() -> None:
+    asyncio.create_task(_classifier.warmup())

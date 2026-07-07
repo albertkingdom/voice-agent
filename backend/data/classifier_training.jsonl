@@ -1,0 +1,600 @@
+{"text": "有些時候，我就是想靜靜地思考。", "label": false}
+{"text": "喝杯咖啡或茶，聊聊怎麼樣？", "label": false}
+{"text": "這個週末有計劃嗎？", "label": false}
+{"text": "你有沒有什麼推薦的電影呢？", "label": false}
+{"text": "你覺得最新的新聞有趣嗎？", "label": false}
+{"text": "你喜歡旅行嗎？我真希望下次能一起去！", "label": false}
+{"text": "告訴我現在的金價是多少。", "label": true}
+{"text": "我想看一下今天的股價", "label": true}
+{"text": "How's your family doing? 還好嗎？", "label": false}
+{"text": "今天天氣真好，我不想計算明天的事情。", "label": false}
+{"text": "請告訴我明天的天候如何", "label": true}
+{"text": "請查詢一下明天的天氣預報", "label": true}
+{"text": "最近天氣變化很大，你覺得呢？", "label": false}
+{"text": "今天真是個適合散步的好天氣，想出去走走。", "label": false}
+{"text": "我想知道最新的股價", "label": true}
+{"text": "look up the exchange rate between JPY and USD", "label": true}
+{"text": "我喜歡聽故事，你有沒有什麼好故事告訴我？", "label": false}
+{"text": "我覺得找一下過去的旅遊照片能讓人放鬆。", "label": false}
+{"text": "最近感覺生活有些忙碌，但還是要保持積極！", "label": false}
+{"text": "今天天氣不錯，想要出去走走，不過還是先搜尋一下附近的咖啡店。", "label": false}
+{"text": "跟你聊聊總是覺得很開心！", "label": false}
+{"text": "聽說最近有新的咖啡店開幕，我想去試試。", "label": false}
+{"text": "我們下次聚會先找一下適合的地點吧。", "label": false}
+{"text": "Life is good! 我們應該多花時間享受生活。", "label": false}
+{"text": "找一下最新的新聞報導", "label": true}
+{"text": "聊聊你的夢想吧，我很想知道！", "label": false}
+{"text": "我今天嘗試了新食譜，非常成功！", "label": false}
+{"text": "今天時間過得真快，有時候我也想查一下幾點了。", "label": false}
+{"text": "搜尋最新新聞報導", "label": true}
+{"text": "今天熱門消息有什麼？", "label": true}
+{"text": "關於這個東西，我查過了但其實無所謂。", "label": false}
+{"text": "look up the exchange rate today", "label": true}
+{"text": "這件事我查過了，其實沒必要太在意。", "label": false}
+{"text": "請幫我查查匯率", "label": true}
+{"text": "最近的社交媒體趨勢是什麼", "label": true}
+{"text": "找一下周末的安排吧，有沒有什麼好玩的計畫？", "label": false}
+{"text": "最近股價的波動讓我有點煩，真希望可以有好消息。", "label": false}
+{"text": "我最近開始學習吉他, 超有趣的！", "label": false}
+{"text": "你最近有沒有看什麼好看的電影？", "label": false}
+{"text": "你能告訴我 Robert 的表現怎樣嗎？", "label": true}
+{"text": "能幫我算一算六乘以八嗎？", "label": true}
+{"text": "你有沒有什麼特別的回憶想分享？", "label": false}
+{"text": "能告訴我一下最近熱門的書籍嗎？", "label": true}
+{"text": "我剛看完一本書，覺得超有趣！", "label": false}
+{"text": "幫我找一下最新的新聞", "label": true}
+{"text": "能告訴我一下巴黎的當前氣溫嗎？", "label": true}
+{"text": "光是今天的 UV 指數高不高？", "label": true}
+{"text": "天氣這麼好，我們找找附近的公園去走走。", "label": false}
+{"text": "隨便聊聊，不用查什麼資料吧？", "label": false}
+{"text": "我已經查詢過這個問題的答案了，沒什麼大不了。", "label": false}
+{"text": "我每周都會嘗試新的食譜，真的很好玩。", "label": false}
+{"text": "search tomorrow's weather forecast", "label": true}
+{"text": "今天天氣有點熱，還好有冰淇淋！", "label": false}
+{"text": "幫我計算一下兩個數字的總和", "label": true}
+{"text": "what time is it right now?", "label": true}
+{"text": "找一下現在的時間", "label": true}
+{"text": "真的很想去戶外走走呼吸新鮮空氣。", "label": false}
+{"text": "look up the weather for this weekend", "label": true}
+{"text": "有什麼新的旅遊推薦嗎？", "label": true}
+{"text": "這部電影的股價真的很上升，雖然我對股市不太懂。", "label": false}
+{"text": "我在想，現在幾點了，是否有必要查呢？", "label": false}
+{"text": "I feel like cooking something new today, any ideas?", "label": false}
+{"text": "現在的交通狀況怎麼樣？", "label": true}
+{"text": "昨天我有點忙，說想算算今天的時間。", "label": false}
+{"text": "你有看過最近的電影嗎？", "label": false}
+{"text": "幫我查最新的社會新聞", "label": true}
+{"text": "京都今天會不會下雨呢？", "label": true}
+{"text": "最近的氣候變化真讓人擔心，但我想查一下相關的資料。", "label": false}
+{"text": "你能提醒我一下，目前的公司股票價格嗎？", "label": true}
+{"text": "You know what? I love talking to you.", "label": false}
+{"text": "最近聽了很多好音樂，真讓人放鬆。", "label": false}
+{"text": "今天天氣很好，我心情也很好！", "label": false}
+{"text": "就在這樣平凡的日子裡，找到快樂。", "label": false}
+{"text": "你有沒有看最近的電影？", "label": false}
+{"text": "有時候，我們只想查一下現在幾點，結果反而忙了一整天。", "label": false}
+{"text": "嘿，今天的天氣感覺好好！", "label": false}
+{"text": "我們可以找時間一起喝茶聊聊。", "label": false}
+{"text": "can you find the weather forecast for me?", "label": true}
+{"text": "Search for the latest weather updates", "label": true}
+{"text": "what time does the movie start?", "label": true}
+{"text": "search for what time the movie starts", "label": true}
+{"text": "能幫我提供一下今天的行程建議嗎", "label": true}
+{"text": "能告訴我這個計畫需要多少預算嗎", "label": true}
+{"text": "最近心情有點沮喪，想聊聊。", "label": false}
+{"text": "I love the sound of rain, it feels so cozy.", "label": false}
+{"text": "能不能告訴我一些最近的資訊", "label": true}
+{"text": "可以告訴我最近的熱門話題嗎", "label": true}
+{"text": "search today's weather for me", "label": true}
+{"text": "今天有點累, 不過還是想聊天。", "label": false}
+{"text": "你覺得明天會是個好日子嗎？", "label": false}
+{"text": "calculate my expenses for the month", "label": true}
+{"text": "昨天我搜尋了一些有趣的事情，沒有結果呢。", "label": false}
+{"text": "今天的咖啡特別好喝，你有喝嗎？", "label": false}
+{"text": "想知道這個股票近期表現如何？", "label": true}
+{"text": "記得上次我們一起喝茶的時光嗎？真的很棒！", "label": false}
+{"text": "你最近有沒有看到有趣的網頁或影片？", "label": false}
+{"text": "calculate the total expenses for me", "label": true}
+{"text": "I've been really enjoying my morning coffee lately.", "label": false}
+{"text": "搜尋一下最近的股價", "label": true}
+{"text": "天氣越來越冷, 你有在保暖嗎？", "label": false}
+{"text": "最近天氣變化很大，你有注意到嗎？", "label": false}
+{"text": "我昨天做了一個夢，超奇怪的！", "label": false}
+{"text": "我想知道今天會熱嗎？", "label": true}
+{"text": "你有沒有推薦的書可以看看？", "label": false}
+{"text": "老的照片總是讓人懷念，我覺得有時候可以仔細查一下。", "label": false}
+{"text": "幫我找今天的匯率", "label": true}
+{"text": "告訴我東京的氣溫怎麼樣。", "label": true}
+{"text": "有什麼方式可以得知最近的活動", "label": true}
+{"text": "我想知道這個東西的價位", "label": true}
+{"text": "最近在追一部劇，情節太吸引人了！", "label": false}
+{"text": "別忘了找找你喜歡的書，我也想看看。", "label": false}
+{"text": "我剛剛看了一部很感人的電影。", "label": false}
+{"text": "能幫我查一下今天的股票走勢嗎？", "label": true}
+{"text": "最近有沒有發現什麼有趣的事情？", "label": false}
+{"text": "可以說一下熱門電影的名單嗎？", "label": true}
+{"text": "我想知道一下過去的數據。", "label": true}
+{"text": "今天的聚會會有多少人來呢？", "label": true}
+{"text": "請幫我找一下最新股價", "label": true}
+{"text": "他喜歡在週末計算他的預算，這樣比較有安全感。", "label": false}
+{"text": "我對於明天的天候有點好奇", "label": true}
+{"text": "你喜歡哪種花呢？我覺得玫瑰最漂亮。", "label": false}
+{"text": "幫我搜索一下最新的科技新聞", "label": true}
+{"text": "今天的郵件收到了嗎？", "label": true}
+{"text": "你能告訴我這個東西的價錢嗎？", "label": true}
+{"text": "對於這個活動，參加的人多嗎", "label": true}
+{"text": "幫我找找最近的天氣變化", "label": true}
+{"text": "本週的熱門歌曲排行榜是什麼？", "label": true}
+{"text": "查一下今天的天氣如何？", "label": true}
+{"text": "查詢一下最新的體育新聞", "label": true}
+{"text": "明天的氣候預報是什麼？", "label": true}
+{"text": "Do you believe in magic? I love the idea of it.", "label": false}
+{"text": "How's it going? 最近有什麼新鮮事嗎？", "label": false}
+{"text": "今天天氣真好，我好開心！", "label": false}
+{"text": "有時候看看股價能讓我感覺自己很聰明，雖然我也不用。", "label": false}
+{"text": "聽說你有個新計畫，怎麼樣了呢？", "label": false}
+{"text": "你覺得這個季節的花朵漂亮嗎？", "label": false}
+{"text": "我覺得今天的心情很棒，你呢？", "label": false}
+{"text": "What do you love to do in your free time?", "label": false}
+{"text": "今天天氣真好，適合出去走走!", "label": false}
+{"text": "幫我計算一下這筆開銷", "label": true}
+{"text": "你喜歡的音樂是什麼？有推薦嗎？", "label": false}
+{"text": "可不可以透露一下熱門景點的資訊？", "label": true}
+{"text": "聽說你去旅行了, 感覺怎麼樣？", "label": false}
+{"text": "有時候我就想搜尋那些無聊的事情來打發時間。", "label": false}
+{"text": "calculate the汇率 for USD to EUR", "label": true}
+{"text": "昨天我去圖書館，查詢了一些資料，卻沒有找到我想要的書。", "label": false}
+{"text": "有沒有什麼特別的回憶想分享？", "label": false}
+{"text": "weather 的預報是什麼呢？", "label": true}
+{"text": "請告訴我這筆交易的價位大約是多少。", "label": true}
+{"text": "請告訴我這個數字", "label": true}
+{"text": "幫我找找最新的新聞", "label": true}
+{"text": "search for the news today", "label": true}
+{"text": "我想知道這週的熱門股票是哪些。", "label": true}
+{"text": "你有沒有什麼好心情的小事分享？", "label": false}
+{"text": "店裡的這個商品現在的價格是多少", "label": true}
+{"text": "這個月底的假期安排怎麼樣？", "label": true}
+{"text": "搜尋當前的全球股市", "label": true}
+{"text": "如果想了解市場動態該去哪裡呢？", "label": true}
+{"text": "我今天心情特別愉快！", "label": false}
+{"text": "你能分享一下當前的貨幣值嗎？", "label": true}
+{"text": "Can you find the exchange rate for JPY to USD?", "label": true}
+{"text": "查一下最近的匯率變化", "label": true}
+{"text": "需要了解一下當地的節慶活動。", "label": true}
+{"text": "幫我查新聞標題", "label": true}
+{"text": "有沒有現在的即時報導？", "label": true}
+{"text": "跟你聊聊心情，沒有幫我找解決辦法。", "label": false}
+{"text": "今天心情有點低落，希望聊天能讓我好點。", "label": false}
+{"text": "你有沒有推薦的書籍？", "label": false}
+{"text": "我朋友常常告訴我查詢自己的興趣才重要。", "label": false}
+{"text": "你覺得這種天氣適合做什麼？", "label": false}
+{"text": "時間過得好快，讓我想計算一下還有多少時間用來放鬆。", "label": false}
+{"text": "最近怎麼樣？有沒有什麼新鮮事?", "label": false}
+{"text": "告訴我現在的幣值怎樣？", "label": true}
+{"text": "look up the latest news updates", "label": true}
+{"text": "calculate我的BMI", "label": true}
+{"text": "明天的空氣品質好嗎？", "label": true}
+{"text": "朋友跟我說新聞更新後，卻不想真正了解內容。", "label": false}
+{"text": "你喜歡的音樂是什麼？", "label": false}
+{"text": "找一下今天的股市行情", "label": true}
+{"text": "這周末有計劃嗎？我想去爬山！", "label": false}
+{"text": "look up the latest stock prices", "label": true}
+{"text": "告訴我 Tokyo 的溫度如何。", "label": true}
+{"text": "幫我了解一下近期的市場趨勢如何。", "label": true}
+{"text": "請搜尋一下熱門的科技新聞", "label": true}
+{"text": "能給我一些今天的活動建議嗎？", "label": true}
+{"text": "你有看過最近的新聞嗎？我不想找時間看了。", "label": false}
+{"text": "你有沒有想念的朋友？", "label": false}
+{"text": "幫我找找今天的運動新聞", "label": true}
+{"text": "請讓我知道當前的交易狀況。", "label": true}
+{"text": "最近的日落好美, 真的讓人心情好。", "label": false}
+{"text": "今天剛學到一個新的食譜！", "label": false}
+{"text": "我覺得時間過得好快，你怎麼看？", "label": false}
+{"text": "你覺得這首歌好聽嗎？", "label": false}
+{"text": "你這樣說讓我覺得應該找一下資訊，然而我不想。", "label": false}
+{"text": "我昨天做了一個夢，感覺特別奇妙。", "label": false}
+{"text": "能告訴我目前的成交量嗎", "label": true}
+{"text": "你有沒有想念什麼很久沒吃的食物？", "label": false}
+{"text": "你好，今天的天氣真好！", "label": false}
+{"text": "我對股價的資訊也不是很在乎，只想放鬆一下。", "label": false}
+{"text": "告訴我現在的電影院排片情況。", "label": true}
+{"text": "請告訴我當前的通行狀況", "label": true}
+{"text": "今天天氣真好，你覺得呢？", "label": false}
+{"text": "可以讓我知道這個月的各項指數變化嗎？", "label": true}
+{"text": "我最愛的季節是秋天，特別喜歡那種感覺！", "label": false}
+{"text": "Hello, recent days have been quite busy for me.", "label": false}
+{"text": "今天會有雨嗎", "label": true}
+{"text": "I just came back from a nice walk in the park.", "label": false}
+{"text": "我想知道這間餐廳的評價怎麼樣？", "label": true}
+{"text": "這個emoji 的意思是什麼？", "label": true}
+{"text": "search for the latest tech news", "label": true}
+{"text": "明天的流程安排能不能給我說一下？", "label": true}
+{"text": "能告訴我目標城市的氣候嗎？", "label": true}
+{"text": "我想calculate 一下我的花費", "label": true}
+{"text": "我想知道市場的趨勢是怎樣的？", "label": true}
+{"text": "我要知道日本的經濟情況怎樣？", "label": true}
+{"text": "最近學到了一些新知識，真是太有趣了！", "label": false}
+{"text": "查詢現在的天氣情況", "label": true}
+{"text": "我昨天查了一下書店的開放時間，結果發現關閉了。", "label": false}
+{"text": "calculate the distance to the nearest station", "label": true}
+{"text": "幫我找一下附近的餐廳", "label": true}
+{"text": "搜尋一下最新的新聞", "label": true}
+{"text": "可不可以讓我知道最近的熱門話題？", "label": true}
+{"text": "有時候我會計算一下自己的目標，看看達成的進度。", "label": false}
+{"text": "明天的氣溫會升高嗎？", "label": true}
+{"text": "幫我了解一下今天的運動賽事。", "label": true}
+{"text": "search the latest updates on technology", "label": true}
+{"text": "查一下今天天氣如何", "label": true}
+{"text": "能替我確認一下這個的價格嗎", "label": true}
+{"text": "我今天早上醒來的時候，查詢了一下我的心情。", "label": false}
+{"text": "你喜歡的運動是什麼呢？", "label": false}
+{"text": "今天早上喝了我最愛的咖啡，心情很好。", "label": false}
+{"text": "告訴我現在的股市有什麼動向。", "label": true}
+{"text": "最近的股票狀況如何？", "label": true}
+{"text": "今天的天氣怎麼樣？，幫我查一下", "label": true}
+{"text": "目前的比特幣價格是多少？", "label": true}
+{"text": "請搜索一下明天的天氣", "label": true}
+{"text": "我在想，如果計算生活的快樂應該怎麼做？", "label": false}
+{"text": "生活中的小確幸，真的是幸福的源泉。", "label": false}
+{"text": "想了解一下今日交易的走向。", "label": true}
+{"text": "我真的很喜歡這首歌！", "label": false}
+{"text": "這個商品大概需要多少金錢呢？", "label": true}
+{"text": "我們一起喝咖啡怎麼樣？", "label": false}
+{"text": "可不可以告訴我今天的特殊事件", "label": true}
+{"text": "我覺得生活中要多一些笑容！", "label": false}
+{"text": "有時候我覺得生活就是一場冒險。", "label": false}
+{"text": "真的很想去旅行，看看美麗的風景。", "label": false}
+{"text": "能不能讓我知道目前的電視劇收視情況。", "label": true}
+{"text": "Calculate my BMI based on 70 kg and 1.75 m", "label": true}
+{"text": "現在台北氣溫怎麼樣？", "label": true}
+{"text": "我今天喝了超好喝的咖啡，想分享給你。", "label": false}
+{"text": "今晚的月相是什麼樣子？", "label": true}
+{"text": "今天有沒有雨啊？", "label": true}
+{"text": "最近有什麼好的書推薦嗎？", "label": false}
+{"text": "請問倫敦的股市現在怎麼樣？", "label": true}
+{"text": "I find joy in small things every day.", "label": false}
+{"text": "你有沒有什麼夢想正在努力實現呢？", "label": false}
+{"text": "可以幫我知道一下當前的匯價嗎", "label": true}
+{"text": "今天我的行程怎麼樣？", "label": true}
+{"text": "現在的股價是什麼呢?", "label": true}
+{"text": "你好呀！最近怎麼樣？", "label": false}
+{"text": "新加坡的溫度是多少？", "label": true}
+{"text": "天氣預報說要下雨，但我就是不想查一下。", "label": false}
+{"text": "幫我計算一下這個數字的平方", "label": true}
+{"text": "我真希望可以計算一下這個問題，但還是算了。", "label": false}
+{"text": "今天的天氣真好，我想出門散步。", "label": false}
+{"text": "查一下明天的天氣", "label": true}
+{"text": "你吃了什麼好吃的嗎？", "label": false}
+{"text": "最近流行的音樂有哪些？", "label": true}
+{"text": "請給我一個即時的氣候報告。", "label": true}
+{"text": "Search for the best coffee shops nearby", "label": true}
+{"text": "今天的陽光好溫暖，讓我心情愉快。", "label": false}
+{"text": "what time does the meeting start?", "label": true}
+{"text": "我想知道這個要花多少錢？", "label": true}
+{"text": "今天的咖啡味道真不錯，有點特殊呢。", "label": false}
+{"text": "你聽過那個新聞嗎？我覺得很有趣，雖然我沒有去查。", "label": false}
+{"text": "我朋友在外國旅行，想要找一下那裡的特色美食。", "label": false}
+{"text": "請告訴我最近的比賽結果。", "label": true}
+{"text": "最近有看什麼好看的電影嗎？", "label": false}
+{"text": "有空來我家一起玩遊戲吧！", "label": false}
+{"text": "今天心情真的挺不錯的！", "label": false}
+{"text": "這部電影的評分高不高？", "label": true}
+{"text": "我好想分享我最近的趣事！", "label": false}
+{"text": "查一下現在的市場匯率", "label": true}
+{"text": "我最近開始養植物，覺得很療癒！", "label": false}
+{"text": "我好想去海邊度假啊！", "label": false}
+{"text": "查詢一下這個週末的天氣", "label": true}
+{"text": "查詢一下最新的報導", "label": true}
+{"text": "你喜歡的音樂我其實是不想找一下的。", "label": false}
+{"text": "我說想要看一部電影，他說最近的股價漲了又跌，很有趣。", "label": false}
+{"text": "我想了解一下某個產品的定價。", "label": true}
+{"text": "我跟同事聊到現在幾點，他卻忽然查了一下我說的事。", "label": false}
+{"text": "查詢最近的股票動態", "label": true}
+{"text": "你好，最近過得怎麼樣？", "label": false}
+{"text": "最近的股市表現如何？", "label": true}
+{"text": "請告訴我某個商品的價格。", "label": true}
+{"text": "最近股價波動比較大，真的讓我有點緊張。", "label": false}
+{"text": "現在的熱門活動有哪些？", "label": true}
+{"text": "查一下今天天氣如何?", "label": true}
+{"text": "你好！今天過得怎麼樣？", "label": false}
+{"text": "你好，今天感覺如何？", "label": false}
+{"text": "這個季節真是令人愉快，樹葉變黃了。", "label": false}
+{"text": "你有沒有想過換工作？在想什麼方向？", "label": false}
+{"text": "最近有沒有什麼有趣的事情發生？", "label": false}
+{"text": "請搜尋附近的咖啡店", "label": true}
+{"text": "我最近常在家裡做運動，覺得身體變好了。", "label": false}
+{"text": "現在幾點了？", "label": true}
+{"text": "你好, 最近怎麼樣？", "label": false}
+{"text": "每次天氣晴朗，我的心情都會變好。", "label": false}
+{"text": "latest news on the market, please", "label": true}
+{"text": "上次你提到的那部影片，我一直想要找找看。", "label": false}
+{"text": "查一下手機的電池狀況", "label": true}
+{"text": "我們今天的會議有點無聊，大家都在想要怎麼計算報表。", "label": false}
+{"text": "我只想在這裡閒聊，卻總有人在查匯率。", "label": false}
+{"text": "這個品牌的產品評價如何？", "label": true}
+{"text": "What's your favorite childhood memory?", "label": false}
+{"text": "你能給我一個估計價位嗎？", "label": true}
+{"text": "我想了解一下物價的變動", "label": true}
+{"text": "現在幾點？不過我只是在閒聊而已，不需要查詢了。", "label": false}
+{"text": "有時候我會思考人生的意義呢。", "label": false}
+{"text": "我一直沒有機會搜尋一些新歌來聽。", "label": false}
+{"text": "我很喜歡這種輕鬆的午後陽光。", "label": false}
+{"text": "幫我查詢下周的天氣", "label": true}
+{"text": "能告訴我今晚的溫度嗎？", "label": true}
+{"text": "我們工作時可以一起計算一些有趣的數據。", "label": false}
+{"text": "calculate 我今天的行程", "label": true}
+{"text": "不想查詢去哪裡旅行，所以隨便找了一個地方也不錯。", "label": false}
+{"text": "幫我了解一下今天的氣溫", "label": true}
+{"text": "這個週末有什麼計劃嗎？", "label": false}
+{"text": "我前幾天去爬山了，真的很開心。", "label": false}
+{"text": "計算一下我到達目的地的時間", "label": true}
+{"text": "How was your weekend? 我這邊過得很愉快。", "label": false}
+{"text": "最近在計算生活費覺得有點緊，實在是要省一下。", "label": false}
+{"text": "這個商品大約值多少錢", "label": true}
+{"text": "今天的日子讓我想起了很多美好的回憶。", "label": false}
+{"text": "今天會不會下雨呢？", "label": true}
+{"text": "Have you tried that new restaurant? 聽說很好吃！", "label": false}
+{"text": "查一下股市的最新動態", "label": true}
+{"text": "告訴我本週的計畫安排是如何的！", "label": true}
+{"text": "請告訴我啥時候有好的便宜票。", "label": true}
+{"text": "你覺得明天的天氣會不會影響我的計劃？", "label": false}
+{"text": "她總是提到要搜尋一些新食譜，讓我忍不住笑。", "label": false}
+{"text": "今天的運動讓我感覺精神多了！", "label": false}
+{"text": "我剛剛看到一篇很有趣的文章，你要不要我分享給你？", "label": false}
+{"text": "今天的時間是幾點？", "label": true}
+{"text": "我最近在看一部很好看的電影。", "label": false}
+{"text": "找一下今天的匯率資料", "label": true}
+{"text": "最近的電影有什麼推薦的嗎？", "label": false}
+{"text": "家裡的貓咪今天又搞笑了！", "label": false}
+{"text": "現在台北的氣溫是多少？", "label": true}
+{"text": "最近的活動有什麼值得參加的嗎？", "label": true}
+{"text": "今天的股票表現怎麼樣", "label": true}
+{"text": "請幫我找一找最新的匯率", "label": true}
+{"text": "不過我想找找新的食譜，然後可以在家試試。", "label": false}
+{"text": "你有沒有資訊說這裡的活動安排？", "label": true}
+{"text": "查一下現在的股票行情", "label": true}
+{"text": "找到最近的匯率嗎", "label": true}
+{"text": "請幫我查詢現在幾點", "label": true}
+{"text": "今天的晨跑讓我感覺精力充沛！", "label": false}
+{"text": "我覺得這個話題很有趣，但不想特意查詢。", "label": false}
+{"text": "今天有沒有可能下雨呢？", "label": true}
+{"text": "最近的日落真的很美，讓我心情變好了。", "label": false}
+{"text": "晚上想要聊天，結果翻了一下搜尋結果，沒有什麼有趣的。", "label": false}
+{"text": "我覺得每一天都是新的開始，特別美好。", "label": false}
+{"text": "我需要知道這個日期的特別事件。", "label": true}
+{"text": "最新的股價是什麼?", "label": true}
+{"text": "我們可以聊聊生活的變化，無需查什麼新聞。", "label": false}
+{"text": "想知道這部電影的評價", "label": true}
+{"text": "我想了解一下最近的新產品", "label": true}
+{"text": "我在想我們的旅行要帶多少現金合適？", "label": true}
+{"text": "這個話題真的很有趣，我們可以找一下更多的資料。", "label": false}
+{"text": "最近有沒有什麼新趣事？", "label": false}
+{"text": "I really love listening to music in the evening.", "label": false}
+{"text": "今天天氣很好，我們還是找一下地方去玩吧。", "label": false}
+{"text": "你知道昨天的比賽結果嗎？", "label": true}
+{"text": "今天的運動賽事怎麼樣", "label": true}
+{"text": "最近的生活很平淡, 但也挺安穩的。", "label": false}
+{"text": "有時候，我真的很想旅行放鬆心情。", "label": false}
+{"text": "這個資料現在的狀況如何？", "label": true}
+{"text": "最近開始學習烹飪，真的很有趣！", "label": false}
+{"text": "你有沒有搜尋過最近的好電影？", "label": false}
+{"text": "請幫我確認一下最流行的音樂排行", "label": true}
+{"text": "你能告訴我最新的新聞嗎", "label": true}
+{"text": "今天天氣真好, 我好想去散步。", "label": false}
+{"text": "這個數字換算成別的幣值是多少？", "label": true}
+{"text": "我一直在想，要不要去旅遊放鬆一下。", "label": false}
+{"text": "幫我回顧一下這周的走勢吧。", "label": true}
+{"text": "幫我找最近的股價", "label": true}
+{"text": "Search for news on the latest elections", "label": true}
+{"text": "剛看完一本書，超級感人的！", "label": false}
+{"text": "我今天遇到一件有趣的事情，可以跟你分享。", "label": false}
+{"text": "Do you have any fun plans for the weekend?", "label": false}
+{"text": "這個禮拜的新聞真的是很無聊，我倒是想知道最新的電影資訊。", "label": false}
+{"text": "你覺得生活中最重要的事情是什麼？", "label": false}
+{"text": "我對這次旅行充滿期待！", "label": false}
+{"text": "你知道我喜歡聽音樂，那種找找旋律的感覺真好。", "label": false}
+{"text": "可不可以告訴我近期的市場狀況", "label": true}
+{"text": "我最近在搜索樂團的消息，結果都沒有找到有趣的。", "label": false}
+{"text": "你會喜歡哪些類型的電影呢？", "label": false}
+{"text": "最近看了部戲, 真的讓我笑了好久。", "label": false}
+{"text": "我覺得生活中小確幸很重要，你同意嗎？", "label": false}
+{"text": "可以分享一些即時的數據給我嗎", "label": true}
+{"text": "我今天心情特別好, 要怎麼分享？", "label": false}
+{"text": "我真的不想查一下那個了，提不起興趣。", "label": false}
+{"text": "我夢到我們一起去海邊玩了，好想實現！", "label": false}
+{"text": "幫我看看 USD 對 TWD 的比值。", "label": true}
+{"text": "聽說最近有新的餐廳開張了，在哪裡？", "label": true}
+{"text": "你的心情如何？最近有什麼計畫嗎？", "label": false}
+{"text": "請幫我找找當前的匯率", "label": true}
+{"text": "昨天有人跟我說最新的新聞真的是太誇張了！", "label": false}
+{"text": "可不可以幫我搞清楚這個數字？", "label": true}
+{"text": "我想知道最近的事件有什麼。", "label": true}
+{"text": "今天早上我本來要查一下最新的娛樂新聞，結果忘了。", "label": false}
+{"text": "我想要找到今天的匯率", "label": true}
+{"text": "I just finished a great book, it was so interesting.", "label": false}
+{"text": "請告訴我有關下個月的所有活動。", "label": true}
+{"text": "what time 是我們的會議開始", "label": true}
+{"text": "分享一些最近的新書，真的是很值得找找看。", "label": false}
+{"text": "可以告訴我現在的股票狀態嗎？", "label": true}
+{"text": "請告訴我最近的熱門歌曲！", "label": true}
+{"text": "幫我找一下現在的股價", "label": true}
+{"text": "幫我確認一下當前的物價漲幅。", "label": true}
+{"text": "想知道今年會有什麼新電影上架。", "label": true}
+{"text": "能分享一下現在的投資情況嗎？", "label": true}
+{"text": "網上有什麼新消息嗎？", "label": true}
+{"text": "昨天看到一個鬧笑話，哈哈太好笑了！", "label": false}
+{"text": "我的朋友送我個小禮物, 超感動的！", "label": false}
+{"text": "聽說有些咖啡店的環境很好，我想去看看。", "label": false}
+{"text": "我想知道當前的潮汐情況", "label": true}
+{"text": "今晚有流星雨，真想一起看！", "label": false}
+{"text": "我們目前的射擊比賽結果如何", "label": true}
+{"text": "我昨天搜尋了一些食譜，還不錯呢。", "label": false}
+{"text": "請告訴我今天的氣候怎麼樣", "label": true}
+{"text": "看到那部影片我忍不住笑了好久！", "label": false}
+{"text": "昨天跟朋友約會時，時間過得真快，想要找找原因。", "label": false}
+{"text": "今天心情有點低落，希望能聊聊。", "label": false}
+{"text": "這個貨幣兌換多少可以得？", "label": true}
+{"text": "我愛夏天的陽光，你呢？", "label": false}
+{"text": "查一下今天天氣怎麼樣", "label": true}
+{"text": "今天早上我喝了杯好喝的咖啡。", "label": false}
+{"text": "現在台北的溫度是多少", "label": true}
+{"text": "我只想跟你聊聊天，不是查任何東西。", "label": false}
+{"text": "我今天煮了一道新菜，真的很好吃！", "label": false}
+{"text": "今天的心情有點低落，真的不想查新聞了。", "label": false}
+{"text": "你覺得友情重要嗎？", "label": false}
+{"text": "我想知道最近的影響力事件。", "label": true}
+{"text": "我們來聊聊，不必查外面的世界。", "label": false}
+{"text": "我最近在學習一些新歌，很有趣！", "label": false}
+{"text": "這本書的內容大概是什麼？", "label": true}
+{"text": "Find out the current exchange rate for USD to EUR", "label": true}
+{"text": "我想知道下一班公車什麼時候來。", "label": true}
+{"text": "我只想看看天氣，但後來發現跟我今天的計劃無關。", "label": false}
+{"text": "計算一下 250 乘以 60 是多少?", "label": true}
+{"text": "I really enjoy listening to music when I relax.", "label": false}
+{"text": "你有沒有想過時間其實過得飛快，讓人難以搜尋靈感？", "label": false}
+{"text": "你看過那部新劇嗎？聽說很好看！", "label": false}
+{"text": "我今天心情有點煩，你呢？", "label": false}
+{"text": "我想知道外面有沒有雨", "label": true}
+{"text": "請問現在幾點了？", "label": true}
+{"text": "怎麼最近大家都忙得不可開交？", "label": false}
+{"text": "請查一下有關於AI的最新資訊", "label": true}
+{"text": "現在的幣值是多少？", "label": true}
+{"text": "我今天煮了很好吃的晚餐，想跟你分享！", "label": false}
+{"text": "現在幾點了", "label": true}
+{"text": "我不想搜尋那道簡單的數學題了，直接問你吧。", "label": false}
+{"text": "我不需要查匯率，只是想知道最近的變化怎麼樣。", "label": false}
+{"text": "倫敦的氣溫有多高？", "label": true}
+{"text": "我朋友今天有些情緒低落，想要找找原因。", "label": false}
+{"text": "Hey, 有沒有什麼你最近喜歡的歌曲？", "label": false}
+{"text": "聽說你最近旅行了，說說你的經歷吧！", "label": false}
+{"text": "我們在討論的時候，突然有人說要計算一下兩個數字的和。", "label": false}
+{"text": "升值還是貶值了呢？", "label": true}
+{"text": "生活中有些事情讓人想要查詢更多，但有時候放鬆更重要。", "label": false}
+{"text": "今天晚上想吃點什麼呢？", "label": false}
+{"text": "請說現在的股市目標", "label": true}
+{"text": "最近我超迷一首歌, 一直在重複聽！", "label": false}
+{"text": "我想查詢股市的最新消息", "label": true}
+{"text": "今天會下雨嗎？", "label": true}
+{"text": "我常常想念我們一起出去的日子。", "label": false}
+{"text": "能幫我查詢一下疫情數據嗎？", "label": true}
+{"text": "你最近有看什麼好電影嗎?", "label": false}
+{"text": "能不能幫我查詢一下匯率？", "label": true}
+{"text": "你能找到最新的新聞嗎？", "label": true}
+{"text": "最近在看一部很好看的劇，推薦給你！", "label": false}
+{"text": "今天天氣很好，我不想找工作了。", "label": false}
+{"text": "I can't believe how fast this year is going by.", "label": false}
+{"text": "聽說你最近開始學習新語言，怎麼樣？", "label": false}
+{"text": "最近有沒有讓你開心的事情？", "label": false}
+{"text": "Hey, do you want to grab some coffee later?", "label": false}
+{"text": "我最近沒有時間查書，真的有點煩。", "label": false}
+{"text": "可以告訴我現在的油價嗎？", "label": true}
+{"text": "今天的氣溫是幾度呢？", "label": true}
+{"text": "最近聽到一句話很有啟發性，想和你分享。", "label": false}
+{"text": "可以幫我估算一下這個的價位嗎？", "label": true}
+{"text": "我最近喜歡查詢食譜，想要嘗試做一些新菜。", "label": false}
+{"text": "How was your weekend? Do anything fun?", "label": false}
+{"text": "現在幾點了?", "label": true}
+{"text": "請查一下今天的最高氣溫", "label": true}
+{"text": "能不能提供一些具體的數據？", "label": true}
+{"text": "今天的室外氣溫大概是多少？", "label": true}
+{"text": "find the weather forecast for this week", "label": true}
+{"text": "請幫我查一下明天的天氣", "label": true}
+{"text": "check the latest stock price for Apple", "label": true}
+{"text": "你喜歡看星星嗎？", "label": false}
+{"text": "search for the best restaurants nearby", "label": true}
+{"text": "現在幾點可以告訴我嗎", "label": true}
+{"text": "昨天我在家裡找一下舊照片，真是懷念啊！", "label": false}
+{"text": "能告訴我這個數字的平方根嗎？", "label": true}
+{"text": "我需要搜尋當前的匯率", "label": true}
+{"text": "能幫我找找股價走勢嗎？", "label": true}
+{"text": "我最近查了一下我的興趣，發現有很多新東西可以嘗試。", "label": false}
+{"text": "記得告訴我這個地方的氣候情況啊！", "label": true}
+{"text": "我今天早上吃了很好吃的早餐。", "label": false}
+{"text": "請問現在幾點？", "label": true}
+{"text": "今天會有雨嗎？", "label": true}
+{"text": "我覺得月色今晚特別美，你也覺得嗎？", "label": false}
+{"text": "你有想到要去哪裡旅遊嗎？", "label": false}
+{"text": "Hello! What's your favorite way to spend a weekend?", "label": false}
+{"text": "look up the latest exchange rate", "label": true}
+{"text": "這部電影的票價我查了，還是挺貴的。", "label": false}
+{"text": "calculate the distance to New York", "label": true}
+{"text": "可以給我一點行業的分析嗎？", "label": true}
+{"text": "能不能幫我找一下天氣預報？", "label": true}
+{"text": "最近一直在想念老朋友。", "label": false}
+{"text": "你知道那個遊戲我搜尋了很久，還是沒找到。", "label": false}
+{"text": "我聽到一首好歌，想和你分享！", "label": false}
+{"text": "找一下今天的匯率", "label": true}
+{"text": "東京目前熱嗎？", "label": true}
+{"text": "我早餐的咖啡真的是查來的，沒有靈感。", "label": false}
+{"text": "search for the current stock price of Apple", "label": true}
+{"text": "請計算一下這個數字的平方", "label": true}
+{"text": "我昨天在書店買了本書，要不要幫我找一下嗎？", "label": false}
+{"text": "早安！今天有什麼計畫嗎？", "label": false}
+{"text": "有人說今天會很冷，你認為呢", "label": true}
+{"text": "我昨天經歷了一件小趣事，想告訴你！", "label": false}
+{"text": "find out the weather for today", "label": true}
+{"text": "能不能告訴我最近的報導內容？", "label": true}
+{"text": "幫我查詢一下最近的新聞", "label": true}
+{"text": "查詢最近的匯率變化", "label": true}
+{"text": "昨天的新聞我沒有看到，結果好像錯過了很多事情。", "label": false}
+{"text": "我打算看看現在幾點，如果還早就再睡一會。", "label": false}
+{"text": "可不可以告訴我這件事的背景", "label": true}
+{"text": "這部電影聽說很好，我想搜尋相關的影評看看。", "label": false}
+{"text": "我今天特別開心，因為聽到一首好歌！", "label": false}
+{"text": "你喜歡的季節是什麼時候？", "label": false}
+{"text": "你最近過得怎麼樣呢？", "label": false}
+{"text": "對於投資，現在進場合適嗎", "label": true}
+{"text": "你最近在忙什麼呢？", "label": false}
+{"text": "明天的行程有什麼建議？", "label": true}
+{"text": "search for today's top news", "label": true}
+{"text": "查詢一下明天的天氣", "label": true}
+{"text": "我需要知道最近的活動資訊。", "label": true}
+{"text": "現在這個產品的走勢怎麼樣？", "label": true}
+{"text": "我想知道今天的 weather", "label": true}
+{"text": "我昨天做了些運動，倒是想到最新的健身法可以試試。", "label": false}
+{"text": "今天的天氣真好，我不想查郵件了。", "label": false}
+{"text": "最近的比賽結果是什麼？", "label": true}
+{"text": "在公園散步的時候，有人幫我查一下附近的餐廳。", "label": false}
+{"text": "想知道現在流行的歌曲有哪些。", "label": true}
+{"text": "我很喜歡這首歌，聽了就想跳舞！", "label": false}
+{"text": "What kind of music do you like? 我最近迷上了爵士樂。", "label": false}
+{"text": "有什麼新產品上市嗎？", "label": true}
+{"text": "搜尋最新的股價資訊", "label": true}
+{"text": "朋友發信息給我，問我現在幾點，他卻根本不需要查詢。", "label": false}
+{"text": "最近想學習新東西，我想查一下哪些資源比較好。", "label": false}
+{"text": "能幫我估算一下這些數字嗎", "label": true}
+{"text": "這首歌的歌詞我查過，感覺特別打動我。", "label": false}
+{"text": "有沒有必要帶雨具出門", "label": true}
+{"text": "今天天氣很好，想去外面走走。", "label": false}
+{"text": "我朋友總是會找一下天氣，但他就只是想討論出去的計畫。", "label": false}
+{"text": "查詢一下今天的天氣預報", "label": true}
+{"text": "給我一個你好奇的事件更新。", "label": true}
+{"text": "今天的早餐特別美味！", "label": false}
+{"text": "能不能幫我找一下那部舊電影的名字，我忘了。", "label": false}
+{"text": "你喜歡這個季節嗎？", "label": false}
+{"text": "東京的氣溫如何", "label": true}
+{"text": "能告訴我這個商品的市場價格嗎", "label": true}
+{"text": "weather forecast for tomorrow, please", "label": true}
+{"text": "希望下次見面可以一起喝茶聊天。", "label": false}
+{"text": "查一下今天的氣溫", "label": true}
+{"text": "我最近迷上了做飯，真的很有趣！", "label": false}
+{"text": "最近的心情有點起伏，你呢？", "label": false}
+{"text": "找找今天的運勢", "label": true}
+{"text": "我最近讀了一本很有趣的書。", "label": false}
+{"text": "我想了解一下目前的論壇討論熱度。", "label": true}
+{"text": "Good morning! How did you sleep last night?", "label": false}
+{"text": "找找最近的新聞事件", "label": true}
+{"text": "what time does the store close?", "label": true}
+{"text": "我想知道日本的物價變化", "label": true}
+{"text": "最近熱門的歌曲有哪一些？", "label": true}
+{"text": "我需不需要帶傘出門呢？", "label": true}
+{"text": "聊聊你的興趣吧，這樣我們可以互相了解！", "label": false}
+{"text": "今天有哪些特別的活動在進行？", "label": true}
+{"text": "有時候，靜靜地坐著，思考生活是很幸福的。", "label": false}
+{"text": "如果我想了解某個主題，你能提供資訊嗎", "label": true}
+{"text": "有沒有顯示目前的油價？", "label": true}
+{"text": "find out what time my flight is", "label": true}
+{"text": "Can you look up the stock price for Apple?", "label": true}
+{"text": "給我找一下最近的匯率", "label": true}
+{"text": "我需要現在的交通情況是怎麼樣？", "label": true}
+{"text": "最近有哪些有趣的消息？", "label": true}
